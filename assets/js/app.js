@@ -3519,7 +3519,16 @@ async function renderBusinessDashboardPage() {
       c.items.splice(idx, 1);
       renderBusinessDashboardPage();
     }));
-    $('#add-item-btn', app).addEventListener('click', () => {
+    // Legacy binding: the pricing table renders "Add another row" with
+    // data-action="addDashboardItem()", so #add-item-btn no longer exists in any
+    // template. The unguarded call threw a TypeError here, which aborted the rest
+    // of this async function — silently disabling everything bound after it: the
+    // CSV file picker, the venue menu and gallery uploads, the venue field
+    // prefill, and the manual "Add one bottle by hand" form (whose submit fell
+    // through to a native GET reload, so the row was never saved and no error was
+    // ever shown). Guarded, with the handler kept for a re-added button.
+    const addItemBtn = $('#add-item-btn', app);
+    if (addItemBtn) addItemBtn.addEventListener('click', () => {
       const activeRole = state.activeRole || 'merchant';
       const c = state[activeRole];
       if (!c) return;
