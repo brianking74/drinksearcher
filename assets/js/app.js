@@ -3143,7 +3143,7 @@ async function renderBusinessDashboardPage() {
         </section>
 
         <section class="section-tight">
-          <div class="container grid grid-2">
+          <div class="container">
             <div class="panel">
               <span class="eyebrow">Listing controls</span>
               <h2 style="margin:14px 0;">${roleLabel} setup</h2>
@@ -3209,7 +3209,7 @@ async function renderBusinessDashboardPage() {
               </form>
               <div id="dashboard-notice"></div>
             </div>
-            <div style="display:flex;flex-direction:column;gap:24px;">
+            <div class="grid grid-2" style="margin-top:24px;align-items:start;">
               <div class="panel">
                 <span class="eyebrow">Membership</span>
                 <h2 style="margin:14px 0;">Your plan</h2>
@@ -3232,7 +3232,9 @@ async function renderBusinessDashboardPage() {
 
         ${role === 'merchant' ? `
         <section class="section-tight">
-          <div class="container grid grid-2">
+          <div class="container">
+            <div class="section-head"><div><h2>Add Your Inventory</h2></div></div>
+            <div class="grid grid-2" style="margin-top:18px;align-items:start;">
             <div class="panel admin-stack">
               <span class="eyebrow">Google Sheets import</span>
               <h2 style="margin:14px 0;">Load inventory from a supplier sheet.</h2>
@@ -3261,7 +3263,33 @@ async function renderBusinessDashboardPage() {
               <div id="scan-site-notice"></div>
               <div id="scan-history"></div>
             </div>
+            </div>
           </div>
+        </section>
+        <section class="section-tight">
+          <div class="container">
+            <div class="panel">
+              <span class="eyebrow">Add a product</span>
+              <h2 style="margin:14px 0;">Add one bottle by hand.</h2>
+              <p class="muted">For anything that isn't in your spreadsheet yet. New products go into moderation and appear on the site once approved.</p>
+              <form id="manual-product-form" class="form-grid">
+                <label class="dashboard-field full"><span>Product name</span><input class="input" name="name" maxlength="160" placeholder="e.g. Château La Tour de Mons Margaux 2022" /></label>
+                <label class="dashboard-field full"><span>Description</span><textarea class="input" name="description" id="manual-description" rows="4" placeholder="A sentence or two on what makes this bottle worth buying…"></textarea><span class="small-note" id="manual-desc-count">0 / 100 words</span></label>
+                <label class="dashboard-field"><span>Category</span><select class="select" name="type"><option value="">Select…</option>${['Red Wine','White Wine','Rosé Wine','Champagne','Sparkling','Fortified Wine','Whisky','Tequila','Mezcal','Sake','Gin','Vodka','Rum','Cognac','Brandy','Liqueurs','Soju','Beer','Cider','Non-Alcoholic'].map(t=>`<option>${t}</option>`).join('')}</select></label>
+                <label class="dashboard-field"><span>Country</span><select class="select" name="origin"><option value="">Select…</option>${['France','Italy','Spain','Portugal','Germany','Austria','Australia','New Zealand','USA','Chile','Argentina','South Africa','Scotland','Ireland','England','Japan','Korea','China','Taiwan','Mexico','Caribbean','Denmark','Other'].map(t=>`<option>${t}</option>`).join('')}</select></label>
+                <label class="dashboard-field"><span>Variety</span><select class="select" name="varietal"><option value="">Not applicable</option>${['Cabernet Sauvignon','Merlot','Pinot Noir','Syrah / Shiraz','Cabernet Franc','Petit Verdot','Malbec','Tempranillo','Sangiovese','Nebbiolo','Grenache','Mourvèdre','Zinfandel','Chardonnay','Sauvignon Blanc','Riesling','Pinot Grigio','Chenin Blanc','Sémillon','Viognier','Glera','Albariño','Grüner Veltliner','Other'].map(t=>`<option>${t}</option>`).join('')}</select></label>
+                <label class="dashboard-field"><span>Availability</span><select class="select" name="availability"><option>In stock</option><option>Pre-order</option></select></label>
+                <label class="dashboard-field"><span>Price (HK$)</span><input class="input" name="price" inputmode="decimal" placeholder="480" /></label>
+                <label class="dashboard-field"><span>ABV</span><input class="input" name="abv" placeholder="e.g. 13.5%" /></label>
+                <label class="dashboard-field full"><span>Image URL</span><input class="input" name="image" placeholder="https://…" /></label>
+                <div class="dashboard-field full"><span>…or upload an image</span><input class="input" type="file" id="manual-image-file" accept="image/*" /><div class="small-note">Square works best. A file here overrides the URL above. Max 10 MB.</div></div>
+                <label class="dashboard-field full"><span>Product link</span><input class="input" name="buy_url" placeholder="https://yourstore.com/product" /></label>
+                <div class="full inline-actions"><button class="btn btn-primary" type="submit">Add product</button></div>
+              </form>
+              <div id="manual-product-notice"></div>
+            </div>
+          </div>
+        </section>
         <section class="section-tight">
           <div class="container">
             <div class="section-head"><div><span class="eyebrow">Pricing & availability</span><h2>${role === 'merchant' ? 'Manage stock visibility and current pricing.' : 'Manage offers, ticketing, tables, and availability.'}</h2></div></div>
@@ -3299,30 +3327,7 @@ async function renderBusinessDashboardPage() {
             </div>
           </div>
         </section>
-        <section class="section-tight">
-          <div class="container">
-            <div class="panel">
-              <span class="eyebrow">Add a product</span>
-              <h2 style="margin:14px 0;">Add one bottle by hand.</h2>
-              <p class="muted">For anything that isn't in your spreadsheet yet. New products go into moderation and appear on the site once approved.</p>
-              <form id="manual-product-form" class="form-grid">
-                <label class="dashboard-field full"><span>Product name</span><input class="input" name="name" maxlength="160" placeholder="e.g. Château La Tour de Mons Margaux 2022" /></label>
-                <label class="dashboard-field full"><span>Description</span><textarea class="input" name="description" id="manual-description" rows="4" placeholder="A sentence or two on what makes this bottle worth buying…"></textarea><span class="small-note" id="manual-desc-count">0 / 100 words</span></label>
-                <label class="dashboard-field"><span>Category</span><select class="select" name="type"><option value="">Select…</option>${['Red Wine','White Wine','Rosé Wine','Champagne','Sparkling','Fortified Wine','Whisky','Tequila','Mezcal','Sake','Gin','Vodka','Rum','Cognac','Brandy','Liqueurs','Soju','Beer','Cider','Non-Alcoholic'].map(t=>`<option>${t}</option>`).join('')}</select></label>
-                <label class="dashboard-field"><span>Country</span><select class="select" name="origin"><option value="">Select…</option>${['France','Italy','Spain','Portugal','Germany','Austria','Australia','New Zealand','USA','Chile','Argentina','South Africa','Scotland','Ireland','England','Japan','Korea','China','Taiwan','Mexico','Caribbean','Denmark','Other'].map(t=>`<option>${t}</option>`).join('')}</select></label>
-                <label class="dashboard-field"><span>Variety</span><select class="select" name="varietal"><option value="">Not applicable</option>${['Cabernet Sauvignon','Merlot','Pinot Noir','Syrah / Shiraz','Cabernet Franc','Petit Verdot','Malbec','Tempranillo','Sangiovese','Nebbiolo','Grenache','Mourvèdre','Zinfandel','Chardonnay','Sauvignon Blanc','Riesling','Pinot Grigio','Chenin Blanc','Sémillon','Viognier','Glera','Albariño','Grüner Veltliner','Other'].map(t=>`<option>${t}</option>`).join('')}</select></label>
-                <label class="dashboard-field"><span>Availability</span><select class="select" name="availability"><option>In stock</option><option>Pre-order</option></select></label>
-                <label class="dashboard-field"><span>Price (HK$)</span><input class="input" name="price" inputmode="decimal" placeholder="480" /></label>
-                <label class="dashboard-field"><span>ABV</span><input class="input" name="abv" placeholder="e.g. 13.5%" /></label>
-                <label class="dashboard-field full"><span>Image URL</span><input class="input" name="image" placeholder="https://…" /></label>
-                <div class="dashboard-field full"><span>…or upload an image</span><input class="input" type="file" id="manual-image-file" accept="image/*" /><div class="small-note">Square works best. A file here overrides the URL above. Max 10 MB.</div></div>
-                <label class="dashboard-field full"><span>Product link</span><input class="input" name="buy_url" placeholder="https://yourstore.com/product" /></label>
-                <div class="full inline-actions"><button class="btn btn-primary" type="submit">Add product</button></div>
-              </form>
-              <div id="manual-product-notice"></div>
-            </div>
-          </div>
-        </section>` : ''}
+        ` : ''}
 
         ${role === 'merchant' ? `
         <section class="section-tight">
