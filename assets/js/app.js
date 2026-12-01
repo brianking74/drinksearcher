@@ -3078,17 +3078,92 @@ async function renderBusinessDashboardPage() {
     const atListingLimit = role === 'merchant' && listingsUsed >= listingLimit;
     const tierRank = { standard: 0, enhanced: 1, featured: 2, premium: 3 };
     const currentRank = tierRank[state.directoryTier] || 0;
-    const allUpgrades = role === 'merchant'
-      ? [
-          { name: 'Merchant Enhanced', price: 'HK$388', was: 'HK$980', listings: '100 listings', tier: 'Enhanced', rank: 1, founding: true, checkout: 'merchant_enhanced', benefits: ['Everything in Starter', '100 product listings', 'Events + Website scan', 'Enhanced directory placement', 'Homepage featured eligibility'] },
-          { name: 'Merchant Featured', price: 'HK$888', was: 'HK$1,488', listings: '500 listings', tier: 'Featured', rank: 2, founding: true, checkout: 'merchant_featured', benefits: ['Everything in Enhanced', 'Up to 500 product listings', 'Featured directory placement', 'Direct links to your products', 'List your events', 'Inclusion in marketing EDMs'] },
-          { name: 'Merchant Premium', price: 'HK$2,480', was: '', listings: 'Unlimited listings', tier: 'Premium', rank: 3, founding: false, checkout: 'merchant_premium', waitlist: 'list-your-business.html?type=merchant&plan=merchant-premium', benefits: ['Everything in Enhanced', 'Unlimited listings', 'Featured directory placement', 'Homepage premium block'] }
-        ]
-      : [
-          { name: 'Venue Enhanced', price: 'HK$388', was: 'HK$980', listings: '', tier: 'Enhanced', rank: 1, founding: true, checkout: 'venue_enhanced', benefits: ['Everything in Starter', 'Enhanced venue page', 'Direct booking link', 'Image-led listing card'] },
-          { name: 'Venue Enhanced + Events', price: 'HK$688', was: 'HK$1,480', listings: '', tier: 'Featured', rank: 2, founding: true, checkout: 'venue_enhanced_events', benefits: ['Everything in Venue Enhanced', 'Unlimited event listings', 'Always-on event promotion'] }
-        ];
-    const upgrades = allUpgrades.filter(t => t.rank > currentRank);
+    // One ladder per role, and each plan carries the flat list of what it includes
+    // so the current plan can show the same list the upgrade cards show. Feature
+    // keys (k) let an upgrade card mark an item as already included, improved, or
+    // brand new — which is the comparison a supplier is actually trying to make.
+    const planLadder = role === 'merchant' ? [
+      { key: 'merchant_starter', name: 'Merchant Starter', rank: 0, price: 'Free', was: '', listings: '25 listings', tier: 'Standard', checkout: null,
+        features: [
+          { k: 'profile', t: 'Supplier profile page' },
+          { k: 'listings', t: 'Up to 25 product listings' },
+          { k: 'placement', t: 'Standard directory placement' },
+          { k: 'import', t: 'Google Sheets + CSV inventory import' }
+        ] },
+      { key: 'merchant_enhanced', name: 'Merchant Enhanced', rank: 1, price: 'HK$388', was: 'HK$980', listings: '100 listings', tier: 'Enhanced', founding: true, checkout: 'merchant_enhanced',
+        features: [
+          { k: 'profile', t: 'Supplier profile page' },
+          { k: 'listings', t: 'Up to 100 product listings' },
+          { k: 'placement', t: 'Enhanced directory placement' },
+          { k: 'import', t: 'Google Sheets + CSV inventory import' },
+          { k: 'scan', t: 'Events + Website scan' },
+          { k: 'homepage', t: 'Homepage featured eligibility' }
+        ] },
+      { key: 'merchant_featured', name: 'Merchant Featured', rank: 2, price: 'HK$888', was: 'HK$1,488', listings: '500 listings', tier: 'Featured', founding: true, checkout: 'merchant_featured',
+        features: [
+          { k: 'profile', t: 'Supplier profile page' },
+          { k: 'listings', t: 'Up to 500 product listings' },
+          { k: 'placement', t: 'Featured directory placement' },
+          { k: 'import', t: 'Google Sheets + CSV inventory import' },
+          { k: 'scan', t: 'Events + Website scan' },
+          { k: 'links', t: 'Direct links to your products' },
+          { k: 'events', t: 'List your events' },
+          { k: 'edm', t: 'Inclusion in marketing EDMs' }
+        ] },
+      { key: 'merchant_premium', name: 'Merchant Premium', rank: 3, price: 'HK$2,480', was: '', listings: 'Unlimited listings', tier: 'Premium', founding: false, checkout: 'merchant_premium', waitlist: 'list-your-business.html?type=merchant&plan=merchant-premium',
+        features: [
+          { k: 'profile', t: 'Supplier profile page' },
+          { k: 'listings', t: 'Unlimited product listings' },
+          { k: 'placement', t: 'Featured directory placement' },
+          { k: 'import', t: 'Google Sheets + CSV inventory import' },
+          { k: 'scan', t: 'Events + Website scan' },
+          { k: 'links', t: 'Direct links to your products' },
+          { k: 'events', t: 'List your events' },
+          { k: 'edm', t: 'Inclusion in marketing EDMs' },
+          { k: 'block', t: 'Homepage premium block' }
+        ] }
+    ] : [
+      { key: 'venue_starter', name: 'Venue Starter', rank: 0, price: 'Free', was: '', listings: '', tier: 'Standard', checkout: null,
+        features: [
+          { k: 'profile', t: 'Venue profile page' },
+          { k: 'placement', t: 'Standard directory placement' },
+          { k: 'gallery', t: 'Photo gallery' }
+        ] },
+      { key: 'venue_enhanced', name: 'Venue Enhanced', rank: 1, price: 'HK$388', was: 'HK$980', listings: '', tier: 'Enhanced', founding: true, checkout: 'venue_enhanced',
+        features: [
+          { k: 'profile', t: 'Venue profile page' },
+          { k: 'placement', t: 'Enhanced directory placement' },
+          { k: 'gallery', t: 'Photo gallery' },
+          { k: 'menu', t: 'Menu carousel (up to 6 pages)' },
+          { k: 'booking', t: 'Direct booking link' },
+          { k: 'card', t: 'Image-led listing card' }
+        ] },
+      { key: 'venue_enhanced_events', name: 'Venue Enhanced + Events', rank: 2, price: 'HK$688', was: 'HK$1,480', listings: '', tier: 'Featured', founding: true, checkout: 'venue_enhanced_events',
+        features: [
+          { k: 'profile', t: 'Venue profile page' },
+          { k: 'placement', t: 'Featured directory placement' },
+          { k: 'gallery', t: 'Photo gallery' },
+          { k: 'menu', t: 'Menu carousel (up to 6 pages)' },
+          { k: 'booking', t: 'Direct booking link' },
+          { k: 'card', t: 'Image-led listing card' },
+          { k: 'events', t: 'Unlimited event listings' },
+          { k: 'promo', t: 'Always-on event promotion' }
+        ] }
+    ];
+
+    // Identify the plan they are on: by key when the subscription row gives one,
+    // otherwise the highest plan their directory tier allows.
+    const currentPlan = planLadder.find(t => t.key === state.plan)
+      || planLadder.reduce((best, t) => (t.rank <= currentRank && t.rank > best.rank ? t : best), planLadder[0]);
+    const upgrades = planLadder.filter(t => t.rank > currentPlan.rank);
+
+    // ✓ included on their plan · ↑ same feature, better on this one · + not on their plan
+    const compareList = (plan) => plan.features.map(f => {
+      const have = currentPlan.features.find(c => c.k === f.k);
+      const cls = !have ? 'is-new' : (have.t === f.t ? 'is-have' : 'is-better');
+      return `<li class="${cls}">${f.t}</li>`;
+    }).join('');
+    const ownList = currentPlan.features.map(f => `<li>${f.t}</li>`).join('');
     const upgradeBlock = upgrades.length ? `
           <div class="panel">
             <span class="eyebrow">Upgrade options</span>
@@ -3104,9 +3179,10 @@ async function renderBusinessDashboardPage() {
                 <div style="font-family:var(--serif);font-size:1.5rem;margin:12px 0 2px;">${u.price}<small class="muted" style="font-size:.8rem;">/ month</small></div>
                 ${u.was ? `<div class="muted" style="font-size:.82rem;"><s>${u.was}</s> · founding price, locked for life</div>` : ''}
                 <div class="muted" style="font-size:.85rem;margin-top:4px;">${u.listings ? u.listings + ' · ' : ''}${u.tier} directory placement</div>
-                <ul style="margin:14px 0 0 18px;padding:0;font-size:.9rem;color:var(--muted-foreground);">
-                  ${u.benefits.map(b => `<li style="margin:4px 0;">${b}</li>`).join('')}
+                <ul class="plan-features">
+                  ${compareList(u)}
                 </ul>
+                <div class="small-note" style="margin-top:10px;">✓ already on your plan · ↑ better on this plan · + new</div>
                 ${u.checkout
                   ? `<button class="btn btn-primary btn-block" type="button" style="margin-top:18px;" data-action="startCheckout('${u.checkout}')">Upgrade to ${u.name}</button>`
                   : `<a class="btn btn-secondary btn-block" style="margin-top:18px;" href="${u.waitlist}">Join waitlist</a>`}
@@ -3218,7 +3294,12 @@ async function renderBusinessDashboardPage() {
                 <div class="dashboard-field">
                   <span>Current plan</span>
                   <div style="margin-top:8px;font-family:var(--serif);font-size:1.3rem;">${planName}</div>
+                  <div class="muted" style="font-size:.85rem;margin-top:4px;">${currentPlan.listings ? currentPlan.listings + ' · ' : ''}${currentPlan.tier} directory placement</div>
                   ${state.compInterval ? `<div class="muted" style="font-size:.82rem;margin-top:6px;">Comped · renews ${state.compRenewsAt ? new Date(state.compRenewsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'monthly'}</div>` : ''}
+                </div>
+                <div class="dashboard-field" style="margin-top:20px;">
+                  <span>What's included</span>
+                  <ul class="plan-features">${ownList}</ul>
                 </div>
                 <div class="small-note" style="margin-top:16px;">${state.compInterval
                   ? 'This plan is comped by DrinkSearcher. It renews automatically — no payment is taken and there is nothing to cancel.'

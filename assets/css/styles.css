@@ -740,6 +740,23 @@ textarea:focus-visible {
 .panel.is-folded .admin-fold-toggle::before { transform: rotate(-90deg); }
 .panel.is-folded .admin-fold-body { display: none; }
 
+/* ─── Plan comparison lists (membership card + upgrade cards) ─── */
+.plan-features {
+  margin: 12px 0 0; padding: 0; list-style: none;
+  display: grid; gap: 8px;
+  font-size: .9rem; color: var(--muted);
+}
+.plan-features li { display: flex; gap: 9px; align-items: baseline; line-height: 1.45; }
+.plan-features li::before { content: '✓'; color: var(--jade); font-size: .78rem; flex: 0 0 auto; }
+/* already on their plan */
+.plan-features li.is-have { color: var(--muted); opacity: .6; }
+/* same feature, better on this plan */
+.plan-features li.is-better { color: var(--text); }
+.plan-features li.is-better::before { content: '↑'; color: var(--gold); font-weight: 700; }
+/* not on their plan at all */
+.plan-features li.is-new { color: var(--text); }
+.plan-features li.is-new::before { content: '+'; color: var(--gold); font-weight: 700; }
+
 .list-panel {
   background: linear-gradient(180deg, rgba(24,24,29,.92), rgba(14,14,18,.97));
   border: 1px solid rgba(255,255,255,.03);
