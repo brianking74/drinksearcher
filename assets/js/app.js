@@ -2951,6 +2951,7 @@ async function renderBusinessDashboardPage() {
         c.heroImage = biz.supplier.hero_image || c.heroImage || '';
         c.deliveryTime = biz.supplier.delivery_time || c.deliveryTime || '';
         c.minOrder = biz.supplier.min_order || c.minOrder || '';
+        c.contactName = biz.supplier.contact_name || c.contactName || '';
       } else {
         const l = leadFor('merchant');
         const c = state.merchant;
@@ -3148,12 +3149,13 @@ async function renderBusinessDashboardPage() {
               <span class="eyebrow">Listing controls</span>
               <h2 style="margin:14px 0;">${roleLabel} setup</h2>
               <form id="dashboard-profile-form" class="form-grid">
-                <input class="input full" name="listingName" value="${config.listingName}" placeholder="Listing name" />
+                <input class="input ${role === 'merchant' ? '' : 'full'}" name="listingName" value="${config.listingName}" placeholder="Listing name" />
+                ${role === 'merchant' ? `<input class="input" name="contactName" value="${config.contactName || ''}" placeholder="Contact person" />` : ''}
                 <input class="input" name="website" value="${config.website}" placeholder="Website or booking URL" />
                 <input class="input" name="contactEmail" value="${config.contactEmail}" placeholder="Contact email" />
                 <input class="input" name="phone" value="${config.phone}" placeholder="Phone" />
                 <select class="select" name="district">${districtOptions(config.district)}</select>
-                ${role === 'merchant' ? `<select class="select" name="deliveryTime"><option value="">Delivery time…</option><option value="Same day" ${config.deliveryTime === 'Same day' ? 'selected' : ''}>Same day</option><option value="Next day" ${config.deliveryTime === 'Next day' ? 'selected' : ''}>Next day</option><option value="48 hours" ${config.deliveryTime === '48 hours' ? 'selected' : ''}>48 hours</option><option value="3-5 days" ${config.deliveryTime === '3-5 days' ? 'selected' : ''}>3-5 days</option></select><input class="input" name="minOrder" value="${config.minOrder || ''}" placeholder="Minimum order value (e.g. HK$500)" />` : ''}
+                ${role === 'merchant' ? `<select class="select" name="deliveryTime"><option value="">Delivery time…</option><option value="Same day" ${config.deliveryTime === 'Same day' ? 'selected' : ''}>Same day</option><option value="Next day" ${config.deliveryTime === 'Next day' ? 'selected' : ''}>Next day</option><option value="48 hours" ${config.deliveryTime === '48 hours' ? 'selected' : ''}>48 hours</option><option value="3-5 days" ${config.deliveryTime === '3-5 days' ? 'selected' : ''}>3-5 days</option></select><input class="input" name="minOrder" value="${config.minOrder || ''}" placeholder="MOQ for free delivery (e.g HK$500)" />` : ''}
                 ${role === 'venue' ? `<input class="input" name="instagram" value="${config.instagram || ''}" placeholder="Instagram handle (e.g. @quinaryhk)" />` : ''}
                 <textarea class="input full" name="notes" rows="4" placeholder="Tell us about your business (max 50 words)">${config.notes}</textarea>
                 <div class="dashboard-field full" style="grid-column:1/-1;">
@@ -3166,7 +3168,7 @@ async function renderBusinessDashboardPage() {
                     </div>
                   </div>
                   <input type="hidden" name="image" id="dashboard-logo-input" value="${safe(config.image || '')}" />
-                  <div class="small-note">Square, e.g. 800 × 800 px. JPG, PNG or WebP, up to 5 MB. Shown as your logo on your profile and in directory cards.</div>
+                  <div class="small-note">Square, e.g. 800 × 800 px. Preferably on a white background. JPG, PNG or WebP, up to 5 MB. Shown as your logo on your profile and in directory cards.</div>
                 </div>
                 <div class="dashboard-field full" style="grid-column:1/-1;">
                   <span>Header / banner image (wide)</span>
@@ -3470,6 +3472,7 @@ async function renderBusinessDashboardPage() {
       config.heroImage = form.get('hero_image') || '';
       config.deliveryTime = form.get('deliveryTime') || '';
       config.minOrder = form.get('minOrder') || '';
+      config.contactName = form.get('contactName') || '';
       persist();
       // Sync to Supabase so the profile survives device changes and feeds the
       // public directory listing (server-side source of truth).
@@ -3485,7 +3488,8 @@ async function renderBusinessDashboardPage() {
           image: config.image,
           heroImage: config.heroImage,
           deliveryTime: config.deliveryTime,
-          minOrder: config.minOrder
+          minOrder: config.minOrder,
+          contactName: config.contactName
         });
         // The RPC above doesn't carry the venue display fields, so they are written
         // straight to the row under the owner's own RLS policy.
@@ -4699,6 +4703,64 @@ async function provisionLead(id) {
   }
 }
 
+// Every panel on the admin page collapses to its heading. The fold lives in the
+// DOM (a wrapper around everything after the h2) rather than in the templates, so
+// a new panel gets the behaviour without touching its markup. Which panels are
+// folded is remembered per heading in localStorage, so the worklist a founder
+// keeps open stays open across reloads.
+function initAdminCollapsibles() {
+  const STORE_KEY = 'ds_admin_folded';
+  let folded = {};
+  try { folded = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { folded = {}; }
+  const saveFolded = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(folded)); } catch (e) {} };
+
+  document.querySelectorAll('#app .section-tight > .container > .panel').forEach((panel) => {
+    if (panel.dataset.foldable === 'ready') return;
+    const heading = panel.querySelector('h2');
+    if (!heading) return;
+    const key = (heading.textContent || '').trim().slice(0, 70) || 'panel';
+
+    // The heading is normally a direct child of the panel; walk up in case it is
+    // wrapped (e.g. in a .section-head) so the fold still starts at the right
+    // place and the toggle is positioned against the panel itself.
+    let boundary = heading;
+    while (boundary.parentElement && boundary.parentElement !== panel) boundary = boundary.parentElement;
+
+    const body = document.createElement('div');
+    body.className = 'admin-fold-body';
+    let node = boundary.nextElementSibling;
+    while (node) {
+      const next = node.nextElementSibling;
+      body.appendChild(node);
+      node = next;
+    }
+    panel.appendChild(body);
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'admin-fold-toggle';
+    toggle.setAttribute('aria-label', 'Show or hide this section');
+
+    const apply = (isFolded) => {
+      panel.classList.toggle('is-folded', isFolded);
+      toggle.setAttribute('aria-expanded', String(!isFolded));
+      toggle.title = isFolded ? 'Show section' : 'Hide section';
+    };
+
+    toggle.addEventListener('click', () => {
+      const next = !panel.classList.contains('is-folded');
+      apply(next);
+      folded[key] = next;
+      saveFolded();
+    });
+
+    panel.classList.add('admin-fold-head');
+    panel.insertBefore(toggle, panel.firstChild);
+    panel.dataset.foldable = 'ready';
+    apply(!!folded[key]);
+  });
+}
+
 async function renderAdminDashboardPage() {
   const app = $('#app');
   const user = await dsAuth.getCurrentUser();
@@ -4903,6 +4965,11 @@ async function renderAdminDashboardPage() {
       </div>
     </section>
 `;
+
+  // Twelve long panels stacked on one page is a lot of scrolling; each one folds
+  // away under its own heading. Wrapped before the loaders run so every id they
+  // look up is already in its final place.
+  initAdminCollapsibles();
 
   // Load pending inventory, pending events, leads, and product manager
   loadPendingItems();

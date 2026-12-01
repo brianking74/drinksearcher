@@ -325,7 +325,8 @@ async function saveBusinessProfile(payload) {
     p_image: payload.image || '',
     p_hero_image: payload.heroImage || '',
     p_delivery_time: payload.deliveryTime || '',
-    p_min_order: payload.minOrder || ''
+    p_min_order: payload.minOrder || '',
+    p_contact_name: payload.contactName || ''
   });
   if (error) throw error;
   return data;

@@ -717,6 +717,29 @@ textarea:focus-visible {
   box-shadow: 0 8px 32px rgba(0,0,0,.18);
 }
 
+/* ─── Collapsible admin panels (initAdminCollapsibles) ─── */
+.panel.admin-fold-head { position: relative; }
+.panel.admin-fold-head > .eyebrow,
+.panel.admin-fold-head > h2 { padding-right: 54px; }
+.admin-fold-toggle {
+  position: absolute; top: 18px; right: 18px;
+  width: 34px; height: 34px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05);
+  color: inherit; cursor: pointer;
+  display: grid; place-items: center;
+  transition: background .18s ease;
+}
+.admin-fold-toggle::before {
+  content: '▾';
+  display: block; font-size: .78rem; line-height: 1;
+  transition: transform .18s ease;
+}
+.admin-fold-toggle:hover { background: rgba(255,255,255,.11); }
+.admin-fold-toggle:focus-visible { outline: 2px solid var(--jade, #87a894); outline-offset: 2px; }
+.panel.is-folded .admin-fold-toggle::before { transform: rotate(-90deg); }
+.panel.is-folded .admin-fold-body { display: none; }
+
 .list-panel {
   background: linear-gradient(180deg, rgba(24,24,29,.92), rgba(14,14,18,.97));
   border: 1px solid rgba(255,255,255,.03);
