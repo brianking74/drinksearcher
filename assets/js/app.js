@@ -3682,6 +3682,10 @@ async function renderBusinessDashboardPage() {
     if (!form) return;
     const notice = document.getElementById('manual-product-notice');
     const say = (html) => { if (notice) notice.innerHTML = html; };
+    // `config` only exists inside renderRole(); this initialiser is declared
+    // outside it, so both references below threw "config is not defined" on
+    // submit (the second only once the listing count was unknown).
+    const cfgOf = () => state[state.activeRole || 'merchant'] || {};
     let added = 0; // this session, against the plan cap
     // Description is capped at 50 words. Count on input so the supplier sees it
     // before submitting; the cap is enforced again on submit.
@@ -3713,7 +3717,7 @@ async function renderBusinessDashboardPage() {
       // Same plan cap the sheet import enforces — otherwise this form is a way
       // around a paid listing limit.
       const limit = (state.listingLimit != null) ? state.listingLimit : dsFreeListingLimit();
-      const used = (state.listingCount != null) ? state.listingCount : (config.items || []).length;
+      const used = (state.listingCount != null) ? state.listingCount : (cfgOf().items || []).length;
       if (used + added >= limit) {
         say('<div class="notice" style="background:rgba(255,193,7,.08);border-color:rgba(255,193,7,.18);color:#ffd27d;">Your plan allows ' + limit + ' listings. <a class="text-gold" href="pricing.html">Upgrade</a> to add more items.</div>');
         return;
@@ -3760,7 +3764,7 @@ async function renderBusinessDashboardPage() {
           image,
           status: 'pending',
           submitted_by: user.id,
-          supplier_name: (config && config.listingName) || user.name || ''
+          supplier_name: cfgOf().listingName || user.name || user.business_name || ''
         };
         const res = await sb.from('drinks').insert(row);
         if (res && res.error) throw res.error;
