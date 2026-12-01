@@ -4714,7 +4714,7 @@ function initAdminCollapsibles() {
   try { folded = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { folded = {}; }
   const saveFolded = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(folded)); } catch (e) {} };
 
-  document.querySelectorAll('#app .section-tight > .container > .panel').forEach((panel) => {
+  const foldOne = (panel) => {
     if (panel.dataset.foldable === 'ready') return;
     const heading = panel.querySelector('h2');
     if (!heading) return;
@@ -4758,7 +4758,21 @@ function initAdminCollapsibles() {
     panel.insertBefore(toggle, panel.firstChild);
     panel.dataset.foldable = 'ready';
     apply(!!folded[key]);
+  };
+
+  const foldAll = () => document.querySelectorAll('#app .section-tight > .container > .panel').forEach(foldOne);
+  foldAll();
+
+  // The venue and supplier photo editors are appended after first paint by
+  // admin-images.js, so those panels arrived without a fold. Watch for new
+  // panels instead of guessing at a delay.
+  let queued = false;
+  const observer = new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; foldAll(); });
   });
+  observer.observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
 }
 
 async function renderAdminDashboardPage() {
