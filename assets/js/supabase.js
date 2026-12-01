@@ -408,7 +408,10 @@ async function toggleAlert(itemName, kind) {
 
 // --- Subscriptions (admin) ---
 async function fetchSubscriptions() {
-  const { data, error } = await sb.from('subscriptions').select('*, profiles!subscriptions_user_id_fkey(email, business_name)').order('created_at', { ascending: false });
+  // profiles has no email column — it carries name + business_name. Asking for
+  // email made the whole embed fail ("column profiles_1.email does not exist"),
+  // which is why the admin Plan management panel always showed an error.
+  const { data, error } = await sb.from('subscriptions').select('*, profiles!subscriptions_user_id_fkey(name, business_name)').order('created_at', { ascending: false });
   if (error) throw error;
   return data || [];
 }

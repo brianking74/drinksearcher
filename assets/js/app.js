@@ -5224,9 +5224,9 @@ async function loadAdminSubscriptions() {
     const subs = await fetchSubscriptions();
     if (!subs.length) { holder.innerHTML = '<div class="notice">No subscriptions yet.</div>'; return; }
     holder.innerHTML = subs.map(s => {
-      const name = (s.profiles && (s.profiles.business_name || s.profiles.email)) || 'Unknown';
+      const name = (s.profiles && (s.profiles.business_name || s.profiles.name)) || 'Unknown';
       return `<div class="admin-stack" style="border-top:1px solid rgba(255,255,255,.06);padding-top:16px;margin-top:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;"><div><strong>${safe(name)}</strong><div class="small-note">${safe(s.plan)} · ${safe((s.profiles && s.profiles.email) || '')}</div></div><span class="status-badge status-${(s.status || 'active').toLowerCase()}">${safe(s.status || 'active')}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;"><div><strong>${safe(name)}</strong><div class="small-note">${safe(s.plan)} · ${safe((s.profiles && s.profiles.name) || '')}</div></div><span class="status-badge status-${(s.status || 'active').toLowerCase()}">${safe(s.status || 'active')}</span></div>
         <div class="muted" style="margin-top:8px;font-size:.85rem;">Tier: <strong>${safe(s.directory_tier)}</strong> · Listings: ${s.listing_limit == null ? 'unlimited' : s.listing_limit}</div>
       </div>`;
     }).join('');
