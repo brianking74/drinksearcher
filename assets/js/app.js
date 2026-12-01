@@ -4106,7 +4106,7 @@ async function loadPendingItems() {
       return;
     }
     holder.innerHTML = items.map((item, index) => `
-      <div class="admin-table-row" style="grid-template-columns:2fr 1fr 100px 120px 100px 1fr;" id="pending-row-${index}">
+      <div class="admin-table-row admin-pending-row" id="pending-row-${index}">
         <div><strong>${safe(item.name)}</strong>${(item.type || item.varietal) ? `<div class="muted" style="font-size:.78rem;">${[item.type, item.varietal].filter(Boolean).map(safe).join(' · ')}</div>` : ''}</div>
         <div>${safe(item.supplier_name || 'Unknown')}</div>
         <div><input class="input" id="pending-img-${index}" placeholder="Image URL" value="${safe(item.image || '')}" style="width:100%;font-size:.78rem;" /></div>
@@ -4763,7 +4763,7 @@ async function renderAdminDashboardPage() {
           <span class="eyebrow">Pending inventory</span>
           <h2 style="margin:14px 0;">Awaiting approval</h2>
           <div class="admin-table">
-            <div class="admin-table-head" style="grid-template-columns:2fr 1fr 100px 120px 100px 1fr;"><div>Product</div><div>Supplier</div><div>Image</div><div>Price</div><div>Status</div><div></div></div>
+            <div class="admin-table-head admin-pending-head"><div>Product</div><div>Supplier</div><div>Image</div><div>Price</div><div>Status</div><div></div></div>
             <div id="admin-pending-items"><div class="notice">Loading…</div></div>
           </div>
           <div id="admin-pending-notice"></div>

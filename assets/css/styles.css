@@ -1182,6 +1182,30 @@ hr.sep { border: 0; height: 1px; background: rgba(255,255,255,.06); margin: 18px
 .admin-table-row { display: grid; gap: 8px; align-items: center; padding: 14px 12px; border: 1px solid rgba(255,255,255,.05); border-top: none; }
 .admin-table-row:last-child { border-radius: 0 0 8px 8px; }
 .admin-table-row:first-child { border-top: 1px solid rgba(255,255,255,.05); }
+/* Grid items default to min-width:auto, so the image cell — an input plus the
+   Upload button that admin-cloudinary.js appends — could not shrink below its
+   content width and spilled out of the cell, overlapping the Price column.
+   Letting cells shrink keeps every value inside its own track. */
+.admin-table-head > *,
+.admin-table-row > * { min-width: 0; }
+.admin-table-row input.input {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.admin-table-row .cld-upload-btn { flex: 0 0 auto; }
+/* Pending-inventory columns: the image cell carries an Image URL field plus the
+   Upload button admin-cloudinary.js appends beside it, so it needs real width —
+   100px forced the pair to overflow into Price. Defined here rather than inline
+   so the narrow-screen collapse below still applies. */
+.admin-pending-head,
+.admin-pending-row {
+  grid-template-columns: minmax(200px, 2fr) minmax(110px, 1fr) 230px 100px 104px 190px;
+  gap: 14px;
+}
+@media (max-width: 1200px) {
+  .admin-pending-head,
+  .admin-pending-row { grid-template-columns: minmax(180px, 2fr) minmax(100px, 1fr) 210px 92px 96px 160px; gap: 10px; }
+}
 .admin-table th { text-align: left; padding: 8px 10px; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: rgba(241,238,230,.35); font-weight: 500; border-bottom: 1px solid rgba(255,255,255,.06); }
 .admin-table td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.03); vertical-align: top; }
 .admin-select { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 4px; color: var(--text); padding: 5px 8px; font-size: .8rem; min-width: 120px; }
