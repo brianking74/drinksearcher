@@ -442,3 +442,6 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:400;letter-spacing:-.025em;colo
   font-size: .52rem; font-weight: 700; letter-spacing: .06em;
   padding: 2px 5px; border-radius: 3px;
 }
+
+/* Active category pill on the marketplace (homepage chips deep-link here) */
+.ds-cat-pill{display:flex;align-items:center;gap:10px;margin:0 0 14px}.ds-cat-pill:empty{display:none}.ds-cat-pill-label{font-family:var(--sans);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.ds-cat-pill .chip{cursor:pointer}

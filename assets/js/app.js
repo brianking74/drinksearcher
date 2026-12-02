@@ -1029,10 +1029,23 @@ async function renderHomepage() {
   searchInput?.addEventListener('keydown', event => {
     if (event.key === 'Enter') runHomepageSearch();
   });
-  $$('[data-home-chip]', app).forEach(chip => chip.addEventListener('click', () => {
-    if (searchInput) searchInput.value = chip.dataset.homeChip || '';
-    runHomepageSearch();
-  }));
+  // The chips are categories, not products, so they go to the marketplace with a
+  // category filter rather than filling the search box. premium.js rewrites this
+  // row's innerHTML right after render, which threw away per-button listeners —
+  // hence delegation on the row element, which survives the rewrite.
+  const HOME_CATEGORY_SLUGS = { wine: 'wine', whisky: 'whisky', sake: 'sake', tequila: 'tequila', champagne: 'champagne', 'craft beer': 'craft-beer' };
+  const chipRow = $('.chip-row', app);
+  if (chipRow) {
+    chipRow.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-home-chip]');
+      if (!chip) return;
+      const label = String(chip.dataset.homeChip || '');
+      const slug = HOME_CATEGORY_SLUGS[label.trim().toLowerCase()];
+      if (slug) { location.href = `drinks.html?category=${slug}`; return; }
+      if (searchInput) searchInput.value = label;
+      runHomepageSearch();
+    });
+  }
 }
 
 async function renderVenueDirectory() {
