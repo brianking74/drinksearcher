@@ -21,6 +21,9 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
 // plan slug -> entitlement mapping (single source of truth for paid tiers)
+// What an account falls back to when its paid subscription ends.
+const STARTER_LISTING_LIMIT = 25;
+
 const ENTITLEMENTS: Record<string, { listing_limit: number | null; directory_tier: string }> = {
   merchant_starter:      { listing_limit: 25,   directory_tier: "standard" },
   merchant_enhanced:     { listing_limit: 100,  directory_tier: "enhanced" },
@@ -243,14 +246,27 @@ async function handleSubscriptionUpdated(subscription: any) {
     stripe_customer_id: subscription.customer || null,
     status,
     current_period_end: periodEnd,
+    // Set when a supplier cancels through the Stripe portal but the paid period
+    // has not run out yet — the listing stays on its tier until it does.
+    cancel_at_period_end: Boolean(subscription.cancel_at_period_end),
     updated_at: new Date().toISOString(),
   };
 
-  // Re-derive entitlement from plan metadata when present.
-  if (plan && ENTITLEMENTS[plan]) {
-    row.plan = plan;
-    row.listing_limit = ENTITLEMENTS[plan].listing_limit;
-    row.directory_tier = ENTITLEMENTS[plan].directory_tier;
+  // Entitlement follows the plan only while the subscription is live. Stripe keeps
+  // the plan metadata after cancellation, so re-deriving unconditionally meant a
+  // cancelled account kept paid directory placement forever.
+  const stillEntitled = status === 'active' || status === 'trialing' || status === 'past_due';
+  if (stillEntitled) {
+    if (plan && ENTITLEMENTS[plan]) {
+      row.plan = plan;
+      row.listing_limit = ENTITLEMENTS[plan].listing_limit;
+      row.directory_tier = ENTITLEMENTS[plan].directory_tier;
+    }
+  } else {
+    row.directory_tier = 'standard';
+    row.listing_limit = plan && plan.startsWith('venue') ? 0 : STARTER_LISTING_LIMIT;
+    row.cancel_at_period_end = false;
+    row.cancelled_at = new Date().toISOString();
   }
 
   // Preferred path: upsert by user_id (robust to webhook ordering). This
@@ -280,6 +296,25 @@ async function handleSubscriptionUpdated(subscription: any) {
 async function handleSubscriptionDeleted(subscription: any) {
   const stripeSubId = subscription.id;
   if (!stripeSubId) return;
+
+  // The paid period is over: the account drops back to the free tier. Read the
+  // plan first because the fallback listing limit differs for venue accounts, and
+  // writing directory_tier is what makes sync_business_tier() demote the listing.
+  const found = await fetch(
+    `${SUPABASE_URL}/rest/v1/subscriptions?stripe_subscription_id=eq.${encodeURIComponent(stripeSubId)}&select=plan`,
+    {
+      headers: {
+        "apikey": SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+      },
+    },
+  );
+  let plan = subscription.metadata?.plan || "";
+  if (found.ok) {
+    const rows = await found.json().catch(() => []);
+    if (Array.isArray(rows) && rows[0]?.plan) plan = rows[0].plan;
+  }
+
   const res = await fetch(
     `${SUPABASE_URL}/rest/v1/subscriptions?stripe_subscription_id=eq.${encodeURIComponent(stripeSubId)}`,
     {
@@ -290,7 +325,14 @@ async function handleSubscriptionDeleted(subscription: any) {
         "Content-Type": "application/json",
         "Prefer": "return=minimal",
       },
-      body: JSON.stringify({ status: "cancelled", updated_at: new Date().toISOString() }),
+      body: JSON.stringify({
+        status: "cancelled",
+        directory_tier: "standard",
+        listing_limit: plan.startsWith("venue") ? 0 : STARTER_LISTING_LIMIT,
+        cancel_at_period_end: false,
+        cancelled_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      }),
     },
   );
   if (!res.ok) console.error("subscription cancel failed:", res.status, await res.text());

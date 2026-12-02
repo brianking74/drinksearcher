@@ -483,7 +483,7 @@ window.statBlockHTML = statBlockHTML;
 // CSP (which is what protects this site from injected script), markup emits
 // data-action="fn('arg')" and one delegated handler dispatches it against an
 // explicit allowlist — no eval, and only these names can ever run.
-const DS_ACTIONS = ['addDashboardEvent', 'removeVenueMenuItem', 'uploadVenueMenuFiles', 'saveSupplierEmail', 'sendListingDigest', 'sendSupplierConfirmations', 'syncLocalItems', 'discardLocalItems', 'addDashboardEventRow', 'addDashboardItem', 'adminAddEventFromForm', 'bulkImportEvents', 'closeProductEdit', 'dsDashboardImageRemove', 'dsDashboardImageUpload', 'fetchMissingImages', 'fillSampleTemplate', 'importInventory', 'moderateEvent', 'removeDashboardEvent', 'removeDashboardEventRow', 'removeDashboardItem', 'removeVenueGalleryImage', 'runLinkCheck', 'uploadVenueGalleryImages', 'saveDashboardEventRow', 'saveDashboardEvents', 'saveDashboardItems', 'saveDashboardProfile', 'saveProductEdit', 'setPmFilter', 'signOutNow', 'startCheckout'];
+const DS_ACTIONS = ['addDashboardEvent', 'removeVenueMenuItem', 'uploadVenueMenuFiles', 'saveSupplierEmail', 'sendListingDigest', 'sendSupplierConfirmations', 'syncLocalItems', 'discardLocalItems', 'addDashboardEventRow', 'addDashboardItem', 'adminAddEventFromForm', 'bulkImportEvents', 'closeProductEdit', 'dsDashboardImageRemove', 'dsDashboardImageUpload', 'fetchMissingImages', 'fillSampleTemplate', 'importInventory', 'moderateEvent', 'removeDashboardEvent', 'removeDashboardEventRow', 'removeDashboardItem', 'removeVenueGalleryImage', 'runLinkCheck', 'uploadVenueGalleryImages', 'saveDashboardEventRow', 'saveDashboardEvents', 'saveDashboardItems', 'saveDashboardProfile', 'saveProductEdit', 'setPmFilter', 'signOutNow', 'startCheckout', 'openBillingPortal'];
 function runDsAction(expr) {
   // Zero-argument actions ("signOutNow") and calls with arguments
   // ("startCheckout('merchant_enhanced')") both have to work. The first version
@@ -1503,6 +1503,36 @@ async function startCheckout(planSlug) {
     if (btn) { btn.disabled = false; btn.textContent = originalLabel; }
     const msg = String(e && e.message ? e.message : e);
     alert('Checkout could not be started: ' + msg);
+  }
+}
+
+// Opens Stripe's hosted Customer Portal: cancel, switch plan, update card and
+// download invoices there. Card data never touches this site, and cancellation
+// policy (at period end) is enforced by Stripe rather than by our code.
+async function openBillingPortal(flow) {
+  try {
+    const { data: sessionData } = await sb.auth.getSession();
+    const token = (sessionData && sessionData.session && sessionData.session.access_token) || '';
+    if (!token) { location.href = 'signin.html'; return; }
+    const role = state.activeRole || 'merchant';
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/billing-portal`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        returnUrl: `${location.origin}/dashboard.html?role=${role}`,
+        flow: flow || ''
+      })
+    });
+    let data = null;
+    try { data = await res.json(); } catch (e2) { data = null; }
+    if (!res.ok || !data || !data.url) throw new Error((data && data.error) || `Billing request failed (${res.status})`);
+    location.href = data.url;
+  } catch (e) {
+    alert('Billing could not be opened: ' + String(e && e.message ? e.message : e));
   }
 }
 
@@ -3001,6 +3031,10 @@ async function renderBusinessDashboardPage() {
     state.gifted = !!(sub && sub.gifted);
     state.compInterval = (sub && sub.comp_interval) || null;
     state.compRenewsAt = (sub && sub.current_period_end) || null;
+    // Cancelled via the Stripe portal but still inside the paid month: the tier
+    // stays, and the card says when it ends rather than pretending it already has.
+    state.cancelAtPeriodEnd = !!(sub && sub.cancel_at_period_end);
+    state.periodEnd = (sub && sub.current_period_end) || null;
     state.listingLimit = (sub && sub.listing_limit != null) ? sub.listing_limit : dsFreeListingLimit();
     state.listingCount = await countMyListings();
   } catch (e) {
@@ -3295,6 +3329,7 @@ async function renderBusinessDashboardPage() {
                   <span>Current plan</span>
                   <div style="margin-top:8px;font-family:var(--serif);font-size:1.3rem;">${planName}</div>
                   <div class="muted" style="font-size:.85rem;margin-top:4px;">${currentPlan.listings ? currentPlan.listings + ' · ' : ''}${currentPlan.tier} directory placement</div>
+                  ${state.cancelAtPeriodEnd && state.periodEnd ? `<div class="muted" style="font-size:.82rem;margin-top:6px;">Cancels ${new Date(state.periodEnd).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} — full access until then</div>` : ''}
                   ${state.compInterval ? `<div class="muted" style="font-size:.82rem;margin-top:6px;">Comped · renews ${state.compRenewsAt ? new Date(state.compRenewsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'monthly'}</div>` : ''}
                 </div>
                 <div class="dashboard-field" style="margin-top:20px;">
@@ -3305,7 +3340,10 @@ async function renderBusinessDashboardPage() {
                   ? 'This plan is comped by DrinkSearcher. It renews automatically — no payment is taken and there is nothing to cancel.'
                   : (isEnhanced ? 'Events and Website scan are included. Manage billing via Stripe.' : 'Your free plan includes your profile and up to 25 product listings. Upgrade to unlock Events, Website scan, and more.')}</div>
                 <div class="inline-actions" style="margin-top:18px;">
-                  <a class="btn ${isEnhanced ? 'btn-ghost' : 'btn-primary'}" href="pricing.html">${isEnhanced ? 'Manage plan' : 'Upgrade plan'}</a>
+                  ${isEnhanced && !state.gifted ? `
+                    <button class="btn btn-ghost" type="button" data-action="openBillingPortal()">Manage billing</button>
+                    ${state.cancelAtPeriodEnd ? '' : `<button class="btn btn-ghost" type="button" data-action="openBillingPortal('cancel')">Cancel plan</button>`}
+                  ` : `<a class="btn ${isEnhanced ? 'btn-ghost' : 'btn-primary'}" href="pricing.html">${isEnhanced ? 'Manage plan' : 'Upgrade plan'}</a>`}
                 </div>
               </div>
               ${upgradeBlock}
