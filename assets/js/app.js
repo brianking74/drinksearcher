@@ -3329,8 +3329,8 @@ async function renderBusinessDashboardPage() {
                   <span>Current plan</span>
                   <div style="margin-top:8px;font-family:var(--serif);font-size:1.3rem;">${planName}</div>
                   <div class="muted" style="font-size:.85rem;margin-top:4px;">${currentPlan.listings ? currentPlan.listings + ' · ' : ''}${currentPlan.tier} directory placement</div>
-                  ${state.cancelAtPeriodEnd && state.periodEnd ? `<div class="muted" style="font-size:.82rem;margin-top:6px;">Cancels ${new Date(state.periodEnd).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} — full access until then</div>` : ''}
-                  ${state.compInterval ? `<div class="muted" style="font-size:.82rem;margin-top:6px;">Comped · renews ${state.compRenewsAt ? new Date(state.compRenewsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'monthly'}</div>` : ''}
+                  ${state.cancelAtPeriodEnd && state.periodEnd ? `<div class="muted" style="font-size:.82rem;margin-top:6px;">Cancels ${new Date(state.periodEnd).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Hong_Kong' })} — full access until then</div>` : ''}
+                  ${state.compInterval ? `<div class="muted" style="font-size:.82rem;margin-top:6px;">Comped · renews ${state.compRenewsAt ? new Date(state.compRenewsAt).toLocaleDateString('en-GB', { timeZone: 'Asia/Hong_Kong', day: 'numeric', month: 'short', year: 'numeric' }) : 'monthly'}</div>` : ''}
                 </div>
                 <div class="dashboard-field" style="margin-top:20px;">
                   <span>What's included</span>

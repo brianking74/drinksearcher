@@ -121,6 +121,57 @@ function json(body: unknown, status = 200): Response {
 // ------------------------------------------------------------
 // Upsert a subscription row (by unique user_id) as service_role
 // ------------------------------------------------------------
+// Newer Stripe API versions moved current_period_end onto the subscription item.
+// Reading only the old top-level field wrote null over a good date on every
+// customer.subscription.updated event, so the dashboard lost "renews on".
+// What the log records for renewal events: enough to see why the row ended up the
+// way it did without opening Stripe.
+let lastEventDetail: string | null = null;
+
+function cancellationDetail(sub: any): string {
+  return JSON.stringify({
+    cancel_at_period_end: sub?.cancel_at_period_end ?? null,
+    cancel_at: sub?.cancel_at ?? null,
+    canceled_at: sub?.canceled_at ?? null,
+    status: sub?.status ?? null,
+    period_end: periodEndOf(sub),
+  }).slice(0, 400);
+}
+
+// A subscription cancelled but still inside its paid period. Newer Stripe API
+// versions send cancel_at_period_end = false for this and signal it with
+// cancel_at = <period end>, with canceled_at set to the moment of cancellation.
+// Confirmed from a live payload on 2026-12-02:
+//   {cancel_at_period_end:false, cancel_at:1798857441, canceled_at:1796180556,
+//    status:"active", period_end:"2027-01-02T02:37:21Z"}
+// So: scheduled to end = a cancel_at in the future on a subscription that has not
+// already ended.
+function isCancellingAtPeriodEnd(sub: any): boolean {
+  if (sub?.cancel_at_period_end === true) return true;
+  if (sub?.status === "canceled") return false;
+  const cancelAt = Number(sub?.cancel_at || 0);
+  return cancelAt > Date.now() / 1000;
+}
+
+function periodEndOf(sub: any): string | null {
+  const raw = sub?.current_period_end ?? sub?.items?.data?.[0]?.current_period_end;
+  return raw ? new Date(raw * 1000).toISOString() : null;
+}
+
+// Delivery order is not guaranteed. Compare against the timestamp of the last
+// event actually applied so a late, older event cannot overwrite newer state.
+async function lastEventAt(userId: string): Promise<number | null> {
+  if (!userId || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return null;
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/subscriptions?user_id=eq.${encodeURIComponent(userId)}&select=stripe_event_at`,
+    { headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` } },
+  );
+  if (!res.ok) return null;
+  const rows = await res.json().catch(() => []);
+  const raw = Array.isArray(rows) && rows[0]?.stripe_event_at;
+  return raw ? Math.floor(new Date(raw).getTime() / 1000) : null;
+}
+
 let lastUpsertError: string | null = null;
 
 async function upsertSubscription(row: Record<string, unknown>): Promise<boolean> {
@@ -195,11 +246,7 @@ async function handleCheckoutCompleted(session: any): Promise<string> {
         headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` },
       });
       if (subRes.ok) {
-        const sub = await subRes.json();
-        // Stripe moved current_period_end onto the subscription item in recent
-        // API versions; read both so the renewal date is not silently null.
-        const rawEnd = sub.current_period_end ?? sub.items?.data?.[0]?.current_period_end;
-        periodEnd = rawEnd ? new Date(rawEnd * 1000).toISOString() : null;
+        periodEnd = periodEndOf(await subRes.json());
       }
     } catch (e) {
       console.error("failed to fetch subscription period:", e);
@@ -222,6 +269,7 @@ async function handleCheckoutCompleted(session: any): Promise<string> {
     gifted: false,
     comp_interval: null,
     updated_at: new Date().toISOString(),
+    stripe_event_at: new Date().toISOString(),
   });
   // A failed write must throw so the caller can answer 500 and Stripe retries.
   // Answering 200 here is what made the original bug silent.
@@ -229,28 +277,38 @@ async function handleCheckoutCompleted(session: any): Promise<string> {
   return "processed";
 }
 
-async function handleSubscriptionUpdated(subscription: any) {
+async function handleSubscriptionUpdated(subscription: any, eventCreated = 0) {
   const stripeSubId = subscription.id;
   if (!stripeSubId) return;
 
   const status = mapStatus(subscription.status);
-  const periodEnd = subscription.current_period_end
-    ? new Date(subscription.current_period_end * 1000).toISOString()
-    : null;
+  const periodEnd = periodEndOf(subscription);
+  lastEventDetail = cancellationDetail(subscription);
 
   const plan = subscription.metadata?.plan;
   const userId = subscription.metadata?.user_id;
+
+  if (userId && eventCreated) {
+    const prev = await lastEventAt(userId);
+    if (prev && eventCreated < prev) {
+      console.log(`stale subscription.updated ignored: created ${eventCreated} < applied ${prev}`);
+      return;
+    }
+  }
 
   const row: Record<string, unknown> = {
     stripe_subscription_id: stripeSubId,
     stripe_customer_id: subscription.customer || null,
     status,
-    current_period_end: periodEnd,
     // Set when a supplier cancels through the Stripe portal but the paid period
     // has not run out yet — the listing stays on its tier until it does.
-    cancel_at_period_end: Boolean(subscription.cancel_at_period_end),
+    cancel_at_period_end: isCancellingAtPeriodEnd(subscription),
     updated_at: new Date().toISOString(),
   };
+  // Only write the renewal date when Stripe actually sent one; writing null over a
+  // known date is worse than leaving it alone.
+  if (periodEnd) row.current_period_end = periodEnd;
+  if (eventCreated) row.stripe_event_at = new Date(eventCreated * 1000).toISOString();
 
   // Entitlement follows the plan only while the subscription is live. Stripe keeps
   // the plan metadata after cancellation, so re-deriving unconditionally meant a
@@ -293,9 +351,18 @@ async function handleSubscriptionUpdated(subscription: any) {
   if (!res.ok) console.error("subscription update failed:", res.status, await res.text());
 }
 
-async function handleSubscriptionDeleted(subscription: any) {
+async function handleSubscriptionDeleted(subscription: any, eventCreated = 0) {
   const stripeSubId = subscription.id;
   if (!stripeSubId) return;
+
+  const metaUserId = subscription.metadata?.user_id;
+  if (metaUserId && eventCreated) {
+    const prev = await lastEventAt(metaUserId);
+    if (prev && eventCreated < prev) {
+      console.log(`stale subscription.deleted ignored: created ${eventCreated} < applied ${prev}`);
+      return;
+    }
+  }
 
   // The paid period is over: the account drops back to the free tier. Read the
   // plan first because the fallback listing limit differs for venue accounts, and
@@ -332,6 +399,7 @@ async function handleSubscriptionDeleted(subscription: any) {
         cancel_at_period_end: false,
         cancelled_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
+        stripe_event_at: new Date(eventCreated * 1000).toISOString(),
       }),
     },
   );
@@ -342,14 +410,15 @@ async function handleSubscriptionDeleted(subscription: any) {
 // Run one event. Returns an outcome string for the audit log; throws only when
 // the write failed, so the caller can answer 500 and let Stripe retry.
 async function processEvent(event: any): Promise<string> {
+  const createdAt = typeof event.created === "number" ? event.created : 0;
   switch (event.type) {
     case "checkout.session.completed":
       return await handleCheckoutCompleted(event.data.object);
     case "customer.subscription.updated":
-      await handleSubscriptionUpdated(event.data.object);
+      await handleSubscriptionUpdated(event.data.object, createdAt);
       return "processed";
     case "customer.subscription.deleted":
-      await handleSubscriptionDeleted(event.data.object);
+      await handleSubscriptionDeleted(event.data.object, createdAt);
       return "processed";
     default:
       return "ignored:unhandled_type";
@@ -405,7 +474,7 @@ serve(async (req) => {
 
   try {
     const outcome = await processEvent(event);
-    await logAttempt(event.id, event.type, true, outcome);
+    await logAttempt(event.id, event.type, true, outcome, lastEventDetail || undefined);
     return json({ received: true, outcome });
   } catch (err) {
     const msg = String((err as Error)?.message || err);
