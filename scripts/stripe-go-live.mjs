@@ -32,6 +32,12 @@ const PROJECT_REF = 'kktlbznmhxaortogqspy';
 const FUNCTIONS_BASE = `https://${PROJECT_REF}.supabase.co/functions/v1`;
 const WEBHOOK_URL = `${FUNCTIONS_BASE}/stripe-webhook`;
 const APPLY = process.argv.includes('--apply');
+// Stripe only reveals a webhook signing secret when the endpoint is created. If a
+// live endpoint already sits on our URL, the only ways to get a usable secret are
+// the dashboard's "roll secret" button or replacing the endpoint. This flag does
+// the replacement through the API: create the new one first (no delivery gap),
+// then remove the old one.
+const ROTATE = process.argv.includes('--rotate-webhook');
 
 const argFile = (() => {
   const i = process.argv.indexOf('--key-file');
@@ -154,6 +160,26 @@ async function main() {
       continue;
     }
 
+    // Lookup_key is the identity we control, but never create a duplicate price
+    // just because the lookup missed: a price already created for this product at
+    // this amount is the same plan. Adopt it and attach the lookup_key.
+    const allPrices = await stripe('GET', '/prices?active=true&limit=100&expand[]=data.product');
+    const twin = allPrices.data.find((x) =>
+      x.currency === 'hkd' &&
+      x.unit_amount === plan.amount &&
+      x.recurring?.interval === 'month' &&
+      x.product?.name === plan.product);
+    if (twin) {
+      if (!twin.lookup_key) {
+        if (APPLY) await stripe('POST', `/prices/${twin.id}`, { lookup_key: plan.lookup });
+        console.log(`  ${plan.slug.padEnd(22)} adopt ${twin.id} ${money(twin.unit_amount)} (lookup_key attached)`);
+      } else {
+        console.log(`  ${plan.slug.padEnd(22)} reuse ${twin.id} ${money(twin.unit_amount)} (matched by product + amount)`);
+      }
+      prices.push({ ...plan, id: twin.id, created: false });
+      continue;
+    }
+
     const existingProduct = products.data.find((x) => x.name === plan.product);
     const productId = existingProduct
       ? existingProduct.id
@@ -182,10 +208,28 @@ async function main() {
 
   // ── 3. Webhook endpoint ─────────────────────────────────────────────────
   const hooks = await stripe('GET', '/webhook_endpoints?limit=100');
-  const existingHook = hooks.data.find((h) => h.url === WEBHOOK_URL);
+  const existingHooks = hooks.data.filter((h) => h.url === WEBHOOK_URL);
+  const existingHook = existingHooks[0];
   let webhookSecret = '';
 
-  if (existingHook) {
+  if (existingHook && ROTATE) {
+    if (!APPLY) {
+      console.log(`  webhook               would replace ${existingHook.id} with a fresh endpoint (secret returned on create)`);
+    } else {
+      const hook = await stripe('POST', '/webhook_endpoints', {
+        url: WEBHOOK_URL,
+        'enabled_events[]': WEBHOOK_EVENTS,
+        description: 'DrinkSearcher subscriptions (live)',
+      });
+      webhookSecret = hook.secret;
+      console.log(`  webhook               CREATE ${hook.id} → ${WEBHOOK_URL}`);
+      // Only now remove the old endpoint(s), so deliveries never stop.
+      for (const old of existingHooks) {
+        await stripe('DELETE', `/webhook_endpoints/${old.id}`);
+        console.log(`  webhook               DELETE ${old.id} (replaced)`);
+      }
+    }
+  } else if (existingHook) {
     if (existingHook.status !== 'enabled') {
       throw new Error(`Live webhook ${existingHook.id} exists but its status is "${existingHook.status}". Enable it in the dashboard first.`);
     }
@@ -193,9 +237,10 @@ async function main() {
     console.log(`  webhook               reuse ${existingHook.id} (${existingHook.enabled_events.length} events)`);
     if (!webhookSecret) {
       console.error('\nA live webhook endpoint already exists, so Stripe will not show its signing secret again.');
-      console.error('Dashboard → Developers → Webhooks → this endpoint → Roll secret, then:');
-      console.error('  echo whsec_… > ~/.stripe-webhook.key && chmod 600 ~/.stripe-webhook.key');
-      console.error('and re-run with --apply.');
+      console.error('Either roll its secret in the dashboard (Developers → Webhooks → Roll secret) and save it to');
+      console.error('  ~/.stripe-webhook.key  (chmod 600)');
+      console.error('or let the script replace the endpoint, which returns a fresh secret:');
+      console.error('  node scripts/stripe-go-live.mjs --apply --rotate-webhook');
       process.exit(3);
     }
   } else if (APPLY) {

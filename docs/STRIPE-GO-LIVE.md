@@ -49,14 +49,20 @@ It:
    `checkout.session.completed`, `customer.subscription.updated`,
    `customer.subscription.deleted` — the three events the function handles — and
    captures its signing secret
-5. writes six Supabase secrets: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and
+5. writes seven Supabase secrets: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and
    the five `STRIPE_PRICE_*`
 6. calls `create-checkout` with `{action:"diagnose"}` and prints, per plan, the
    amount and whether it is LIVE
 
 If a live endpoint for that URL already exists, Stripe will not reveal its
-signing secret a second time. Roll the secret in the dashboard, save it to
-`~/.stripe-webhook.key` (`chmod 600`), and re-run — the script picks it up.
+signing secret a second time. Two ways through:
+
+- roll the secret in the dashboard, save it to `~/.stripe-webhook.key`
+  (`chmod 600`), re-run — the script picks it up; or
+- `--rotate-webhook`: create a fresh endpoint, capture the secret Stripe returns
+  on creation, then delete the old one. The new endpoint exists before the old is
+  removed, so deliveries never stop; duplicate deliveries during the overlap are
+  absorbed by the `event_id` dedupe in `stripe_webhook_log`.
 
 ## After the switch
 
