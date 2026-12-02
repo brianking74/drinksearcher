@@ -116,8 +116,15 @@ async function stripe(method, endpoint, form) {
   if (form) {
     const body = new URLSearchParams();
     for (const [k, v] of Object.entries(form)) {
-      if (Array.isArray(v)) v.forEach((item, i) => body.append(`${k}[${i}]`, item));
-      else body.append(k, v);
+      if (Array.isArray(v)) {
+        // "enabled_events[]" + index must collapse to "enabled_events[0]", never
+        // "enabled_events[][0]" — Stripe reads the latter as one literal string and
+        // rejects it with "Invalid string: {"0":"checkout.session.completed",…}".
+        const base = k.replace(/\[\]$/, '');
+        v.forEach((item, i) => body.append(`${base}[${i}]`, item));
+      } else {
+        body.append(k, v);
+      }
     }
     opts.headers['Content-Type'] = 'application/x-www-form-urlencoded';
     opts.body = body.toString();
