@@ -24,6 +24,8 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { execFileSync } from 'node:child_process';
+import { Writable } from 'node:stream';
+import readline from 'node:readline';
 import path from 'node:path';
 
 const PROJECT_REF = 'kktlbznmhxaortogqspy';
@@ -43,9 +45,45 @@ function readSecret(envName, filePath) {
   return '';
 }
 
-const KEY = readSecret('STRIPE_LIVE_KEY', argFile);
+// Ask for the key without echoing it. Done in Node rather than the shell because
+// `read -p` is bash-only — in zsh it means "read from coprocess" and dies with
+// "no coprocess". Echo is turned off with stty and the line is accumulated from
+// stdin, which also survives a pasted key arriving in several chunks.
+function promptHidden(question) {
+  return new Promise((resolve) => {
+    process.stdout.write(question);
+    const stdin = process.stdin;
+    let buf = '';
+    // Listener first, then resume: resume() can flush an already-buffered chunk
+    // synchronously, and with no listener attached that chunk is lost.
+    stdin.setEncoding('utf8');
+    const onData = (chunk) => {
+      buf += chunk;
+      const cut = buf.search(/[\r\n]/);
+      if (cut === -1) return;
+      stdin.removeListener('data', onData);
+      stdin.pause();
+      process.stdout.write('\n');
+      resolve(buf.slice(0, cut));
+    };
+    stdin.on('data', onData);
+    stdin.resume();
+  });
+}
+
+const cleanKey = (raw) => String(raw)
+  .replace(/\u001b\[[0-9;]*[A-Za-z]/g, '') // bracketed-paste escapes
+  .replace(/[\s]/g, '');
+
+let KEY = readSecret('STRIPE_LIVE_KEY', argFile);
+if (!KEY && process.stdin.isTTY) {
+  try { execFileSync('stty', ['-echo'], { stdio: 'inherit' }); } catch { /* not a tty we can configure */ }
+  const typed = await promptHidden('Paste your Stripe live secret key (sk_live_...), then press Enter: ');
+  try { execFileSync('stty', ['echo'], { stdio: 'inherit' }); } catch { /* ignore */ }
+  KEY = cleanKey(typed);
+}
 if (!KEY) {
-  console.error('No live key. Set STRIPE_LIVE_KEY=sk_live_… or --key-file <path>.');
+  console.error('No live key. Run this in a terminal so it can prompt, or set STRIPE_LIVE_KEY=sk_live_… / --key-file <path>.');
   process.exit(1);
 }
 if (!KEY.startsWith('sk_live_')) {

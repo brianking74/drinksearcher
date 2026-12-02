@@ -32,6 +32,12 @@ node scripts/stripe-go-live.mjs            # dry run — reads Stripe, changes n
 node scripts/stripe-go-live.mjs --apply    # create prices + endpoint, set secrets
 ```
 
+With no `STRIPE_LIVE_KEY` in the environment the script prompts for the key with
+echo off (`stty -echo`), so the key never enters shell history, the process
+argument list, or the terminal scrollback. Use this rather than `read -p`, which
+is bash-only: in zsh (macOS default) `-p` means "read from coprocess" and fails
+with `read: -p: no coprocess`.
+
 It:
 
 1. refuses any key that is not `sk_live_…`
