@@ -3035,6 +3035,11 @@ async function renderBusinessDashboardPage() {
     // stays, and the card says when it ends rather than pretending it already has.
     state.cancelAtPeriodEnd = !!(sub && sub.cancel_at_period_end);
     state.periodEnd = (sub && sub.current_period_end) || null;
+    // An ended subscription must present as the free plan, even on rows written
+    // before the webhook started rewriting `plan` on cancellation.
+    if (sub && String(sub.status) === 'cancelled') {
+      state.plan = String(role === 'venue' ? 'venue_starter' : 'merchant_starter');
+    }
     state.listingLimit = (sub && sub.listing_limit != null) ? sub.listing_limit : dsFreeListingLimit();
     state.listingCount = await countMyListings();
   } catch (e) {

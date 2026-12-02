@@ -321,6 +321,10 @@ async function handleSubscriptionUpdated(subscription: any, eventCreated = 0) {
       row.directory_tier = ENTITLEMENTS[plan].directory_tier;
     }
   } else {
+    // The paid plan has ended, so the row should describe what the account has
+    // now, not what it used to buy. Leaving plan as merchant_enhanced made the
+    // dashboard claim "100 listings" over an account capped at 25.
+    row.plan = plan && plan.startsWith('venue') ? 'venue_starter' : 'merchant_starter';
     row.directory_tier = 'standard';
     row.listing_limit = plan && plan.startsWith('venue') ? 0 : STARTER_LISTING_LIMIT;
     row.cancel_at_period_end = false;
@@ -394,6 +398,7 @@ async function handleSubscriptionDeleted(subscription: any, eventCreated = 0) {
       },
       body: JSON.stringify({
         status: "cancelled",
+        plan: plan.startsWith("venue") ? "venue_starter" : "merchant_starter",
         directory_tier: "standard",
         listing_limit: plan.startsWith("venue") ? 0 : STARTER_LISTING_LIMIT,
         cancel_at_period_end: false,
