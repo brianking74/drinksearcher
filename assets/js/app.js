@@ -5560,13 +5560,13 @@ async function renderForumPage() {
       </div>
     </a>`).join('');
 
-  const empty = threads.length ? '' : `<div class="empty-state"><h3>No questions yet.</h3><p class="muted">Be the first to ask — suppliers answer here.</p></div>`;
+  const empty = threads.length ? '' : `<div class="empty-state"><h3>No questions yet.</h3><p class="muted">Be the first to ask — suppliers and searchers answer here.</p></div>`;
 
   app.innerHTML = `
     <section class="section" style="padding-top:64px">
       <div class="container" style="max-width:760px">
         <div class="section-head">
-          <div><span class="eyebrow">Community</span><h1>Forum</h1><p class="muted">Questions from the community, answered by suppliers.</p></div>
+          <div><span class="eyebrow">Community</span><h1>Forum</h1><p class="muted">Questions from the community, answered by suppliers and searchers.</p></div>
         </div>
         <div class="panel" style="margin-bottom:24px">
           ${user
