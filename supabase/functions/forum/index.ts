@@ -23,6 +23,7 @@ const MODERATION_API_KEY = Deno.env.get("MODERATION_API_KEY") || "";
 const MODERATION_MODEL = Deno.env.get("MODERATION_MODEL") || "meta/llama-3.1-70b-instruct";
 
 const REPLY_STATUS = ["active", "trialing", "past_due"];
+const CATEGORIES = new Set(["whisky", "wine", "champagne", "sake", "beer", "general"]);
 
 function cors(res: Response): Response {
   res.headers.set("Access-Control-Allow-Origin", "*");
@@ -129,7 +130,7 @@ serve(async (req) => {
   const user = getUserFromAuth(req.headers.get("Authorization"));
   if (!user) return json({ error: "You must be signed in to post." }, 401);
 
-  let body: { action?: string; title?: string; body?: string; threadId?: string } = {};
+  let body: { action?: string; title?: string; body?: string; threadId?: string; category?: string } = {};
   try { body = await req.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
 
   const action = body.action;
@@ -149,6 +150,7 @@ serve(async (req) => {
     const title = (body.title || "").trim();
     if (!title) return json({ error: "A title is required." }, 400);
     if (title.length > 160) return json({ error: "Title is too long (max 160 characters)." }, 400);
+    const category = CATEGORIES.has(String(body.category || "")) ? String(body.category) : "general";
 
     const threadsThisHour = await fetch(
       `${SUPABASE_URL}/rest/v1/forum_threads?select=id&user_id=eq.${user.id}&created_at=gte.${since}`,
@@ -169,7 +171,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         user_id: user.id, author_name: authorName, author_role: authorRole,
-        title, body: text, status, moderation: { verdict: mod.verdict, categories: mod.categories, reason: mod.reason, model: mod.model },
+        title, body: text, category, status, moderation: { verdict: mod.verdict, categories: mod.categories, reason: mod.reason, model: mod.model },
       }),
     });
     const created = ins.ok ? await ins.json() : null;

@@ -5546,62 +5546,123 @@ async function renderBlogPostPage() {
   // Blog bodies are admin-authored HTML by design (rich text), rendered as-is.
 }
 
+// ── Forum ─────────────────────────────────────────────────────────────────
+// A board, not a blog: categories across the top, one dense row per thread with
+// replies and the last responder, then a thread page of numbered posts.
+function forumInitials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+function forumAvatarTone(name) {
+  const s = String(name || '');
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997;
+  return ['a', 'b', 'c'][h % 3];
+}
+function forumCatLabel(key) {
+  return { whisky: 'Whisky', wine: 'Wine', champagne: 'Champagne', sake: 'Sake', beer: 'Beer', general: 'Other' }[key] || 'Other';
+}
+function formatRelative(iso) {
+  if (!iso) return '';
+  const t = new Date(iso).getTime();
+  if (!t) return '';
+  const mins = Math.floor(Math.max(0, Date.now() - t) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return mins + 'm ago';
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + 'h ago';
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return days + 'd ago';
+  return formatDate(iso);
+}
+const FORUM_CATEGORIES = [['all', 'All'], ['whisky', 'Whisky'], ['wine', 'Wine'], ['champagne', 'Champagne'], ['sake', 'Sake'], ['beer', 'Beer'], ['general', 'Other']];
+
 async function renderForumPage() {
   const app = $('#app');
   const user = await dsAuth.getCurrentUser();
-  const threads = await forumListThreads();
+  const requested = (queryParam('category') || 'all').toLowerCase();
+  const active = FORUM_CATEGORIES.some(c => c[0] === requested) ? requested : 'all';
+  const threads = await forumListThreads(active);
 
-  const rows = threads.map(t => `
-    <a class="forum-row" href="forum-thread.html?id=${safe(t.id)}">
-      <div class="forum-row-main">
-        <h3>${safe(t.title)}</h3>
-        <p class="muted">${safe(t.body.length > 180 ? t.body.slice(0, 180) + '…' : t.body)}</p>
-        <div class="forum-meta"><span>${safe(t.author_name)}</span> · <span>${formatDate(t.created_at)}</span> · <span>${t.reply_count} repl${t.reply_count === 1 ? 'y' : 'ies'}</span></div>
+  const tabs = FORUM_CATEGORIES.map(([key, label]) =>
+    `<a class="forum-tab${key === active ? ' is-on' : ''}" href="forum.html?category=${key}">${label}</a>`).join('');
+
+  const rows = threads.map(t => {
+    const last = t.reply_count ? (t.last_reply_by || t.author_name) : '';
+    return `<a class="forum-trow" href="forum-thread.html?id=${safe(t.id)}">
+      <div class="forum-topic">
+        <span class="forum-av ${forumAvatarTone(t.author_name)}">${safe(forumInitials(t.author_name))}</span>
+        <div class="forum-topic-main">
+          <div class="forum-ttitle">${t.pinned ? '<span class="forum-pin">Pinned</span>' : ''}${safe(t.title)}<span class="forum-tag">${safe(forumCatLabel(t.category))}</span></div>
+          <div class="forum-sub">${safe(t.author_name)} · ${formatRelative(t.created_at)}</div>
+        </div>
       </div>
-    </a>`).join('');
-
-  const empty = threads.length ? '' : `<div class="empty-state"><h3>No questions yet.</h3><p class="muted">Be the first to ask — suppliers and searchers answer here.</p></div>`;
+      <div class="forum-replies"><strong>${t.reply_count}</strong><span>repl${t.reply_count === 1 ? 'y' : 'ies'}</span></div>
+      <div class="forum-last">${last ? safe(last) : '<span class="muted">No replies yet</span>'}<em>${formatRelative(t.updated_at)}</em></div>
+    </a>`;
+  }).join('');
 
   app.innerHTML = `
-    <section class="section" style="padding-top:64px">
-      <div class="container" style="max-width:760px">
-        <div class="section-head">
+    <section class="section" style="padding-top:56px">
+      <div class="container" style="max-width:900px">
+        <div class="section-head" style="align-items:flex-end">
           <div><span class="eyebrow">Community</span><h1>Forum</h1><p class="muted">Questions from the community, answered by suppliers and searchers.</p></div>
-        </div>
-        <div class="panel" style="margin-bottom:24px">
           ${user
-            ? `<form id="forum-new-thread">
-                <input class="input" id="forum-title" maxlength="160" placeholder="Ask a question (e.g. Who stocks Suntory Hakushu 12 in Hong Kong?)">
-                <textarea class="input" id="forum-body" rows="4" maxlength="4000" placeholder="Details — what are you looking for, any budget or delivery constraints?" style="margin-top:10px"></textarea>
-                <div style="margin-top:10px;display:flex;align-items:center;gap:12px;">
-                  <button class="btn btn-primary" type="submit">Post question</button>
-                  <span id="forum-post-notice" class="muted" style="font-size:.85rem"></span>
-                </div>
-              </form>`
-            : `<div class="notice"><a href="signin.html">Sign in</a> to ask a question or join the discussion.</div>`}
+            ? `<button class="btn btn-primary" type="button" id="forum-ask-toggle">Ask a question</button>`
+            : `<a class="btn btn-ghost" href="signin.html">Sign in to post</a>`}
         </div>
-        ${rows}
-        ${empty}
+
+        <form id="forum-new-thread" class="panel forum-composer" style="display:none">
+          <div class="forum-composer-row">
+            <input class="input" id="forum-title" maxlength="160" placeholder="Ask a question (e.g. Who stocks Suntory Hakushu 12 in Hong Kong?)">
+            <select class="select" id="forum-category">
+              ${FORUM_CATEGORIES.filter(c => c[0] !== 'all').map(([k, l]) => `<option value="${k}"${k === 'general' ? ' selected' : ''}>${l}</option>`).join('')}
+            </select>
+          </div>
+          <textarea class="input" id="forum-body" rows="4" maxlength="4000" placeholder="Details — what are you looking for, any budget or delivery constraints?"></textarea>
+          <div class="forum-composer-foot">
+            <button class="btn btn-primary" type="submit">Post question</button>
+            <span id="forum-post-notice" class="muted"></span>
+          </div>
+        </form>
+
+        <div class="forum-tabs">${tabs}</div>
+
+        <div class="forum-table">
+          <div class="forum-thead"><div>Topic</div><div>Replies</div><div>Last activity</div></div>
+          ${rows || `<div class="forum-empty-row">${active === 'all' ? 'No questions yet — be the first to ask.' : 'Nothing in ' + safe(forumCatLabel(active)) + ' yet.'}</div>`}
+        </div>
       </div>
     </section>`;
 
-  if (user) {
-    const form = $('#forum-new-thread');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = $('#forum-title').value.trim();
-      const body = $('#forum-body').value.trim();
-      const notice = $('#forum-post-notice');
-      if (!title || !body) { notice.textContent = 'Please add a title and some detail.'; return; }
-      const btn = form.querySelector('button[type=submit]');
-      btn.disabled = true;
-      const res = await forumPost('create_thread', { title, body });
-      btn.disabled = false;
-      if (!res.ok) { notice.textContent = res.error || 'Could not post.'; return; }
-      if (res.status === 'published' && res.item) { window.location.href = 'forum-thread.html?id=' + res.item.id; }
-      else { notice.textContent = res.message || 'Submitted for review.'; form.reset(); }
+  if (!user) return;
+  const composer = $('#forum-new-thread');
+  const toggle = $('#forum-ask-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      const open = composer.style.display !== 'none';
+      composer.style.display = open ? 'none' : 'block';
+      toggle.textContent = open ? 'Ask a question' : 'Close';
+      if (!open) $('#forum-title').focus();
     });
   }
+  composer.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = $('#forum-title').value.trim();
+    const body = $('#forum-body').value.trim();
+    const category = $('#forum-category').value;
+    const notice = $('#forum-post-notice');
+    if (!title || !body) { notice.textContent = 'Please add a title and some detail.'; return; }
+    const btn = composer.querySelector('button[type=submit]');
+    btn.disabled = true;
+    const res = await forumPost('create_thread', { title, body, category });
+    btn.disabled = false;
+    if (!res.ok) { notice.textContent = res.error || 'Could not post.'; return; }
+    if (res.status === 'published' && res.item) { window.location.href = 'forum-thread.html?id=' + res.item.id; }
+    else { notice.textContent = res.message || 'Submitted for review.'; composer.reset(); }
+  });
 }
 
 async function renderForumThreadPage() {
@@ -5619,38 +5680,42 @@ async function renderForumThreadPage() {
   const canRespond = user ? await forumCanRespond() : false;
   const isBusiness = user && (user.role === 'merchant' || user.role === 'venue');
   const lockedOut = isBusiness && !canRespond;
+  const catLabel = forumCatLabel(thread.category);
 
-  const replyRows = replies.map(r => `
-    <div class="forum-reply">
-      <div class="forum-meta">
-        <span>${safe(r.author_name)}</span>
-        ${(r.author_role === 'merchant' || r.author_role === 'venue') ? '<span class="badge">supplier</span>' : ''}
-        <span>${formatDate(r.created_at)}</span>
+  const posts = [
+    { n: 1, name: thread.author_name, role: thread.author_role, at: thread.created_at, body: thread.body },
+    ...replies.map((r, i) => ({ n: i + 2, name: r.author_name, role: r.author_role, at: r.created_at, body: r.body })),
+  ].map(p => `
+    <div class="forum-post">
+      <span class="forum-av ${forumAvatarTone(p.name)}">${safe(forumInitials(p.name))}</span>
+      <div class="forum-post-main">
+        <div class="forum-post-head">
+          <strong>${safe(p.name)}</strong>
+          ${(p.role === 'merchant' || p.role === 'venue') ? '<span class="badge">Supplier</span>' : ''}
+          <span class="forum-post-n">#${p.n} · ${formatRelative(p.at)}</span>
+        </div>
+        <p class="forum-post-body">${safe(p.body)}</p>
       </div>
-      <p>${safe(r.body)}</p>
     </div>`).join('');
 
   app.innerHTML = `
-    <section class="section" style="padding-top:64px">
-      <div class="container" style="max-width:760px">
-        <a class="btn btn-ghost btn-small" href="forum.html">← All questions</a>
-        <div style="margin-top:24px">
-          <h1 style="margin:0 0 10px">${safe(thread.title)}</h1>
-          <div class="forum-meta"><span>${safe(thread.author_name)}</span> · <span>${formatDate(thread.created_at)}</span></div>
-          <p class="lead" style="margin-top:18px">${safe(thread.body)}</p>
-        </div>
-        <h2 style="font-size:1.05rem;margin:34px 0 14px">${replies.length} repl${replies.length === 1 ? 'y' : 'ies'}</h2>
-        ${replyRows || '<p class="muted">No replies yet — be the first to answer.</p>'}
-        <div class="panel" style="margin-top:28px">
+    <section class="section" style="padding-top:48px">
+      <div class="container" style="max-width:900px">
+        <div class="forum-crumb"><a href="forum.html">Forum</a> / <a href="forum.html?category=${safe(thread.category || 'general')}">${safe(catLabel)}</a></div>
+        <h1 class="forum-thread-title">${safe(thread.title)}</h1>
+
+        <div class="forum-posts">${posts}</div>
+
+        <div class="panel forum-composer" style="margin-top:26px">
           ${!user
             ? `<div class="notice"><a href="signin.html">Sign in</a> to reply.</div>`
             : lockedOut
               ? `<div class="notice"><strong>Replying is available on a paid plan.</strong> Starter listings can read the forum but can't respond. <a href="pricing.html">Upgrade to reply →</a></div>`
               : `<form id="forum-reply-form">
-                  <textarea class="input" id="forum-reply-body" rows="4" maxlength="4000" placeholder="Write a reply…"></textarea>
-                  <div style="margin-top:10px;display:flex;align-items:center;gap:12px;">
+                  <textarea class="input" id="forum-reply-body" rows="3" maxlength="4000" placeholder="Write a reply…"></textarea>
+                  <div class="forum-composer-foot">
                     <button class="btn btn-primary" type="submit">Reply</button>
-                    <span id="forum-reply-notice" class="muted" style="font-size:.85rem"></span>
+                    <span id="forum-reply-notice" class="muted"></span>
                   </div>
                 </form>`}
         </div>

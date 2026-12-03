@@ -767,10 +767,12 @@ const dsAuth = {
 // `forum` edge function, which is the only place that can insert — that is what
 // makes the paid-reply gate and AI moderation impossible to bypass client-side.
 
-async function forumListThreads() {
-  const { data, error } = await sb.from('forum_threads')
+async function forumListThreads(category) {
+  let q = sb.from('forum_threads')
     .select('*').eq('status', 'published')
     .order('pinned', { ascending: false }).order('updated_at', { ascending: false }).limit(200);
+  if (category && category !== 'all') q = q.eq('category', category);
+  const { data, error } = await q;
   return (error || !data) ? [] : data;
 }
 
