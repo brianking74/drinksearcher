@@ -246,6 +246,23 @@ const TEMPLATES = {
       </table>
       <a href="${SITE}/admin.html" style="display:inline-block;background:#bda16f;color:#000;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:24px;">Review in admin panel →</a>`
     )
+  }),
+
+  // --- Admin notification — forum post needs moderation ---
+  forum_moderation_needed: (data) => ({
+    subject: `Forum moderation needed: ${esc(data.title)}`,
+    html: shell(
+      'Forum moderation',
+      `Flagged ${esc(data.kind)}: ${esc(data.title)}`,
+      `<table style="width:100%;border-collapse:collapse;">
+        <tr style="border-bottom:1px solid #f0efec;"><td style="padding:10px 0;color:#6f6f6f;width:110px;">Type</td><td style="padding:10px 0;color:#3f3f3f;">${data.kind === 'reply' ? 'Reply' : 'New question'}</td></tr>
+        <tr style="border-bottom:1px solid #f0efec;"><td style="padding:10px 0;color:#6f6f6f;">Author</td><td style="padding:10px 0;color:#3f3f3f;">${esc(data.author) || '—'}</td></tr>
+        <tr style="border-bottom:1px solid #f0efec;"><td style="padding:10px 0;color:#6f6f6f;">Flagged for</td><td style="padding:10px 0;color:#bda16f;">${esc(data.categories) || '—'}</td></tr>
+        <tr style="border-bottom:1px solid #f0efec;"><td style="padding:10px 0;color:#6f6f6f;">Reason</td><td style="padding:10px 0;color:#3f3f3f;">${esc(data.reason) || '—'}</td></tr>
+        <tr><td style="padding:10px 0;color:#6f6f6f;vertical-align:top;">Content</td><td style="padding:10px 0;color:#3f3f3f;">${esc(data.body) || '—'}</td></tr>
+      </table>
+      <a href="${SITE}/admin.html" style="display:inline-block;background:#bda16f;color:#000;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:24px;">Approve or reject in the admin panel →</a>`
+    )
   })
 }
 
@@ -295,7 +312,7 @@ Deno.serve(async (req) => {
   if (recipient && !ADMIN_PANEL_TEMPLATES.has(template) && !SELF_SERVICE_TEMPLATES.has(template)) {
     return json({ error: 'This template does not accept a custom recipient.' }, 403)
   }
-  if (!recipient && (template === 'admin_new_lead' || template === 'admin_new_event')) recipient = ADMIN_EMAIL
+  if (!recipient && (template === 'admin_new_lead' || template === 'admin_new_event' || template === 'forum_moderation_needed')) recipient = ADMIN_EMAIL
   if (!recipient) recipient = await resolveEmail({ userId, supplierId, leadId })
   if (!recipient) return json({ error: 'Could not resolve a recipient email' }, 400)
 

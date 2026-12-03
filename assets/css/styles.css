@@ -1876,3 +1876,15 @@ hr.sep { border: 0; height: 1px; background: rgba(255,255,255,.06); margin: 18px
 }
 .admin-health-row.is-dead { color: #cf8b7f; }
 .admin-health-toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+
+
+/* --- Forum --- */
+.forum-row{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:12px;transition:border-color .15s,transform .15s}
+.forum-row:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+.forum-row h3{margin:0 0 8px;color:#f3efe6;letter-spacing:-.01em}
+.forum-row-main{display:flex;flex-direction:column;gap:6px}
+.forum-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.8rem;color:var(--muted)}
+.forum-meta .badge{padding:2px 8px;font-size:.62rem;letter-spacing:.06em}
+.forum-reply{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px;margin-bottom:12px}
+.forum-reply p{margin:10px 0 0;white-space:pre-wrap}
+.badge-warn{background:rgba(123,61,73,.15);color:#d9b7be;border-color:rgba(123,61,73,.2)}

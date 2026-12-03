@@ -758,3 +758,68 @@ const dsAuth = {
     return ok;
   }
 };
+
+
+// ============================================================
+// FORUM
+// ============================================================
+// Reads are straight REST (RLS exposes published rows). Writes go through the
+// `forum` edge function, which is the only place that can insert — that is what
+// makes the paid-reply gate and AI moderation impossible to bypass client-side.
+
+async function forumListThreads() {
+  const { data, error } = await sb.from('forum_threads')
+    .select('*').eq('status', 'published')
+    .order('pinned', { ascending: false }).order('updated_at', { ascending: false }).limit(200);
+  return (error || !data) ? [] : data;
+}
+
+async function forumGetThread(id) {
+  const [{ data: thread, error }, { data: replies }] = await Promise.all([
+    sb.from('forum_threads').select('*').eq('id', id).maybeSingle(),
+    sb.from('forum_replies').select('*').eq('thread_id', id).eq('status', 'published')
+      .order('created_at', { ascending: true }).limit(500),
+  ]);
+  if (error || !thread) return null;
+  return { thread, replies: replies || [] };
+}
+
+async function forumCanRespond() {
+  const user = await getCurrentUser();
+  if (!user) return false;
+  const { data, error } = await sb.rpc('forum_can_respond');
+  if (error) return false;
+  return !!data;
+}
+
+async function forumPost(action, payload) {
+  const session = await getSession();
+  if (!session) return { ok: false, error: 'You must be signed in to post.' };
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/forum`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': SUPABASE_ANON_KEY,
+      'Authorization': `Bearer ${session.access_token}`,
+    },
+    body: JSON.stringify({ action, ...payload }),
+  });
+  let data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok) return { ok: false, error: (data && data.error) || `Request failed (${res.status})`, code: data && data.code };
+  return Object.assign({ ok: true }, data);
+}
+
+async function forumModerate(kind, id, decision, note = '') {
+  const { error } = await sb.rpc('forum_moderate', { p_kind: kind, p_id: id, p_decision: decision, p_note: note });
+  return { ok: !error, error: error && error.message };
+}
+
+// Admin queue: everything the AI held back. Admin RLS lets is_admin() read all.
+async function forumPendingItems() {
+  const [{ data: threads }, { data: replies }] = await Promise.all([
+    sb.from('forum_threads').select('*').eq('status', 'pending').order('created_at', { ascending: false }).limit(200),
+    sb.from('forum_replies').select('*').eq('status', 'pending').order('created_at', { ascending: false }).limit(200),
+  ]);
+  return { threads: threads || [], replies: replies || [] };
+}

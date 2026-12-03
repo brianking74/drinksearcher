@@ -613,6 +613,7 @@ function navHTML(active = '', user) {
     dsFeature('venues') ? ['bars-restaurants.html','Bars & Restaurants'] : null,
     dsFeature('events') ? ['events.html','Events'] : null,
     ['blog.html','Blog'],
+    ['forum.html','Forum'],
     ].filter(Boolean);
   const authActions = user
     ? `<a class="btn btn-ghost btn-small" href="account.html">My Account</a>`
@@ -5071,6 +5072,18 @@ async function renderAdminDashboardPage() {
     <section class="section-tight">
       <div class="container">
         <div class="panel">
+          <span class="eyebrow">Forum moderation</span>
+          <h2 style="margin:14px 0;">Posts flagged by AI</h2>
+          <p class="muted" style="margin-bottom:16px;">AI moderation holds anything it thinks may be unsuitable. Approve to publish, or reject to remove.</p>
+          <div id="admin-forum"><div class="notice">Loading…</div></div>
+          <div id="admin-forum-notice"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="panel">
           <span class="eyebrow">Product manager</span>
           <h2 style="margin:14px 0;">Manage all products</h2>
           <p class="muted" style="margin-bottom:16px;">The single source of truth for every product on the site. Edit details, change status, or delete — use the ⋯ dropdown on each row.</p>
@@ -5132,6 +5145,7 @@ async function renderAdminDashboardPage() {
   loadAdminScanJobs();
   loadAdminSnapshot();
   loadAdminHealth();
+  loadAdminForum();
 }
 
 // ── Listing health panel ────────────────────────────────────────────────────
@@ -5141,6 +5155,55 @@ async function renderAdminDashboardPage() {
 // Per-supplier view of what actually exists in the database. The pending queue
 // only shows rows that made it in; this is how an admin sees the difference
 // between "waiting for approval" and "never arrived".
+async function loadAdminForum() {
+  const holder = document.getElementById('admin-forum');
+  if (!holder) return;
+  const notice = document.getElementById('admin-forum-notice');
+  try {
+    const { threads, replies } = await forumPendingItems();
+    const items = [
+      ...threads.map(t => ({ kind: 'thread', id: t.id, title: t.title, body: t.body, author: t.author_name, created: t.created_at, moderation: t.moderation })),
+      ...replies.map(r => ({ kind: 'reply', id: r.id, title: '(reply)', body: r.body, author: r.author_name, created: r.created_at, moderation: r.moderation })),
+    ];
+    if (!items.length) {
+      holder.innerHTML = '<div class="notice">Nothing waiting — the forum is clean.</div>';
+      return;
+    }
+    holder.innerHTML = items.map(it => {
+      const cats = (it.moderation && Array.isArray(it.moderation.categories) ? it.moderation.categories.join(', ') : '') || '';
+      const reason = (it.moderation && it.moderation.reason) || '';
+      return `<div class="admin-row forum-mod-row" data-forum-kind="${safe(it.kind)}" data-forum-id="${safe(it.id)}">
+        <div style="flex:1;min-width:0;">
+          <strong>${it.kind === 'thread' ? safe(it.title) : 'Reply'}</strong>
+          <span class="muted" style="margin-left:8px">by ${safe(it.author)} · ${formatDate(it.created)}</span>
+          ${cats ? `<span class="badge badge-warn" style="margin-left:8px">${safe(cats)}</span>` : ''}
+          <div class="muted" style="font-size:.8rem;margin-top:4px;white-space:pre-wrap">${safe(it.body)}</div>
+          ${reason ? `<div class="muted" style="font-size:.78rem;margin-top:2px">${safe(reason)}</div>` : ''}
+        </div>
+        <div class="inline-actions">
+          <button class="btn btn-primary btn-small" type="button" data-forum-approve>Approve</button>
+          <button class="btn btn-ghost btn-small" type="button" data-forum-reject>Reject</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    holder.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-forum-approve],[data-forum-reject]');
+      if (!btn) return;
+      const rowEl = e.target.closest('.forum-mod-row');
+      if (!rowEl) return;
+      const decision = btn.hasAttribute('data-forum-approve') ? 'approve' : 'reject';
+      const res = await forumModerate(rowEl.dataset.forumKind, rowEl.dataset.forumId, decision);
+      if (!res.ok) { notice.textContent = 'Could not moderate: ' + (res.error || 'error'); return; }
+      notice.textContent = decision === 'approve' ? 'Approved ✓' : 'Rejected';
+      rowEl.remove();
+      if (!holder.querySelector('.forum-mod-row')) holder.innerHTML = '<div class="notice">Nothing waiting — the forum is clean.</div>';
+    });
+  } catch (err) {
+    holder.innerHTML = '<div class="notice">Could not load the moderation queue.</div>';
+  }
+}
+
 async function loadAdminSupplierSubmissions() {
   const holder = document.getElementById('admin-supplier-submissions');
   if (!holder) return;
@@ -5483,6 +5546,134 @@ async function renderBlogPostPage() {
   // Blog bodies are admin-authored HTML by design (rich text), rendered as-is.
 }
 
+async function renderForumPage() {
+  const app = $('#app');
+  const user = await dsAuth.getCurrentUser();
+  const threads = await forumListThreads();
+
+  const rows = threads.map(t => `
+    <a class="forum-row" href="forum-thread.html?id=${safe(t.id)}">
+      <div class="forum-row-main">
+        <h3>${safe(t.title)}</h3>
+        <p class="muted">${safe(t.body.length > 180 ? t.body.slice(0, 180) + '…' : t.body)}</p>
+        <div class="forum-meta"><span>${safe(t.author_name)}</span> · <span>${formatDate(t.created_at)}</span> · <span>${t.reply_count} repl${t.reply_count === 1 ? 'y' : 'ies'}</span></div>
+      </div>
+    </a>`).join('');
+
+  const empty = threads.length ? '' : `<div class="empty-state"><h3>No questions yet.</h3><p class="muted">Be the first to ask — suppliers answer here.</p></div>`;
+
+  app.innerHTML = `
+    <section class="section" style="padding-top:64px">
+      <div class="container" style="max-width:760px">
+        <div class="section-head">
+          <div><span class="eyebrow">Community</span><h1>Forum</h1><p class="muted">Questions from the community, answered by suppliers.</p></div>
+        </div>
+        <div class="panel" style="margin-bottom:24px">
+          ${user
+            ? `<form id="forum-new-thread">
+                <input class="input" id="forum-title" maxlength="160" placeholder="Ask a question (e.g. Who stocks Suntory Hakushu 12 in Hong Kong?)">
+                <textarea class="input" id="forum-body" rows="4" maxlength="4000" placeholder="Details — what are you looking for, any budget or delivery constraints?" style="margin-top:10px"></textarea>
+                <div style="margin-top:10px;display:flex;align-items:center;gap:12px;">
+                  <button class="btn btn-primary" type="submit">Post question</button>
+                  <span id="forum-post-notice" class="muted" style="font-size:.85rem"></span>
+                </div>
+              </form>`
+            : `<div class="notice"><a href="signin.html">Sign in</a> to ask a question or join the discussion.</div>`}
+        </div>
+        ${rows}
+        ${empty}
+      </div>
+    </section>`;
+
+  if (user) {
+    const form = $('#forum-new-thread');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = $('#forum-title').value.trim();
+      const body = $('#forum-body').value.trim();
+      const notice = $('#forum-post-notice');
+      if (!title || !body) { notice.textContent = 'Please add a title and some detail.'; return; }
+      const btn = form.querySelector('button[type=submit]');
+      btn.disabled = true;
+      const res = await forumPost('create_thread', { title, body });
+      btn.disabled = false;
+      if (!res.ok) { notice.textContent = res.error || 'Could not post.'; return; }
+      if (res.status === 'published' && res.item) { window.location.href = 'forum-thread.html?id=' + res.item.id; }
+      else { notice.textContent = res.message || 'Submitted for review.'; form.reset(); }
+    });
+  }
+}
+
+async function renderForumThreadPage() {
+  const app = $('#app');
+  const id = queryParam('id') || '';
+  const data = id ? await forumGetThread(id) : null;
+
+  if (!data) {
+    app.innerHTML = '<section class="section"><div class="container"><div class="empty-state"><h3>Question not found.</h3><p class="muted">It may have been removed.</p><a class="btn btn-ghost" href="forum.html" style="margin-top:16px">← All questions</a></div></div></section>';
+    return;
+  }
+
+  const { thread, replies } = data;
+  const user = await dsAuth.getCurrentUser();
+  const canRespond = user ? await forumCanRespond() : false;
+  const isBusiness = user && (user.role === 'merchant' || user.role === 'venue');
+  const lockedOut = isBusiness && !canRespond;
+
+  const replyRows = replies.map(r => `
+    <div class="forum-reply">
+      <div class="forum-meta">
+        <span>${safe(r.author_name)}</span>
+        ${(r.author_role === 'merchant' || r.author_role === 'venue') ? '<span class="badge">supplier</span>' : ''}
+        <span>${formatDate(r.created_at)}</span>
+      </div>
+      <p>${safe(r.body)}</p>
+    </div>`).join('');
+
+  app.innerHTML = `
+    <section class="section" style="padding-top:64px">
+      <div class="container" style="max-width:760px">
+        <a class="btn btn-ghost btn-small" href="forum.html">← All questions</a>
+        <div style="margin-top:24px">
+          <h1 style="margin:0 0 10px">${safe(thread.title)}</h1>
+          <div class="forum-meta"><span>${safe(thread.author_name)}</span> · <span>${formatDate(thread.created_at)}</span></div>
+          <p class="lead" style="margin-top:18px">${safe(thread.body)}</p>
+        </div>
+        <h2 style="font-size:1.05rem;margin:34px 0 14px">${replies.length} repl${replies.length === 1 ? 'y' : 'ies'}</h2>
+        ${replyRows || '<p class="muted">No replies yet — be the first to answer.</p>'}
+        <div class="panel" style="margin-top:28px">
+          ${!user
+            ? `<div class="notice"><a href="signin.html">Sign in</a> to reply.</div>`
+            : lockedOut
+              ? `<div class="notice"><strong>Replying is available on a paid plan.</strong> Starter listings can read the forum but can't respond. <a href="pricing.html">Upgrade to reply →</a></div>`
+              : `<form id="forum-reply-form">
+                  <textarea class="input" id="forum-reply-body" rows="4" maxlength="4000" placeholder="Write a reply…"></textarea>
+                  <div style="margin-top:10px;display:flex;align-items:center;gap:12px;">
+                    <button class="btn btn-primary" type="submit">Reply</button>
+                    <span id="forum-reply-notice" class="muted" style="font-size:.85rem"></span>
+                  </div>
+                </form>`}
+        </div>
+      </div>
+    </section>`;
+
+  if (user && canRespond) {
+    $('#forum-reply-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = $('#forum-reply-body').value.trim();
+      if (!body) return;
+      const notice = $('#forum-reply-notice');
+      const btn = $('#forum-reply-form button[type=submit]');
+      btn.disabled = true;
+      const res = await forumPost('create_reply', { threadId: id, body });
+      btn.disabled = false;
+      if (!res.ok) { notice.textContent = res.error || 'Could not reply.'; return; }
+      if (res.status === 'published') { window.location.reload(); }
+      else { notice.textContent = res.message || 'Submitted for review.'; $('#forum-reply-body').value = ''; }
+    });
+  }
+}
+
 async function renderBlogAdminPage() {
   const app = $('#app');
   const user = await dsAuth.getCurrentUser();
@@ -5689,6 +5880,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (page === 'searcher-account') await renderAccountPage();
   if (page === 'blog-post') await renderBlogPostPage();
   if (page === 'account') await renderAccountPage();
+  if (page === 'forum') await renderForumPage();
+  if (page === 'forum-thread') await renderForumThreadPage();
   setupAnchorSpy();
   syncSaveButtons();
 });
