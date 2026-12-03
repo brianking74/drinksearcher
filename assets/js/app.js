@@ -5595,7 +5595,7 @@ async function renderForumPage() {
       <div class="forum-topic">
         <span class="forum-av ${forumAvatarTone(t.author_name)}">${safe(forumInitials(t.author_name))}</span>
         <div class="forum-topic-main">
-          <div class="forum-ttitle">${t.pinned ? '<span class="forum-pin">Pinned</span>' : ''}${safe(t.title)}<span class="forum-tag">${safe(forumCatLabel(t.category))}</span></div>
+          <div class="forum-ttitle">${t.pinned ? '<span class="forum-pin">Pinned</span>' : ''}<span class="forum-ttitle-text">${safe(t.title)}</span><span class="forum-tag">${safe(forumCatLabel(t.category))}</span></div>
           <div class="forum-sub">${safe(t.author_name)} · ${formatRelative(t.created_at)}</div>
         </div>
       </div>
