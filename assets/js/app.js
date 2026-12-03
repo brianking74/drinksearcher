@@ -987,9 +987,10 @@ async function renderHomepage() {
     </section>
 
     <section class="section" id="join-trade">
-      <div class="container grid grid-2">
+      <div class="container ${dsFeature('venues') ? 'grid grid-3' : 'grid grid-2'}">
         <div class="panel"><span class="eyebrow">For drinks suppliers</span><h3 style="margin:14px 0;">Reach buyers already searching for what you stock.</h3><p class="muted">Start with a free directory listing, list your first 25 products for free, and upgrade when you want stronger visibility.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-primary btn-small" href="pricing.html">View pricing</a><a class="btn btn-ghost btn-small" href="list-your-business.html?type=merchant">List as supplier</a></div></div>
         ${dsFeature('venues') ? `<div class="panel"><span class="eyebrow">For bar owners</span><h3 style="margin:14px 0;">Get discovered by locals and visitors looking for their next favorite spot.</h3><p class="muted">Create a free venue profile, add booking links, promote events, and feature your bar on neighbourhood discovery lists.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-secondary btn-small" href="pricing.html">Venue pricing</a><a class="btn btn-ghost btn-small" href="list-your-business.html?type=venue">Claim venue</a></div></div>` : ''}
+        <div class="panel"><span class="eyebrow">The forum</span><h3 style="margin:14px 0;">Ask the community. Get answers from suppliers.</h3><p class="muted">Post a question about a bottle, a vintage, or where to find it in stock &mdash; suppliers and other drinkers reply on the forum.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-primary btn-small" href="forum.html">Visit the forum</a><a class="btn btn-ghost btn-small" href="forum.html">Ask a question</a></div></div>
       </div>
     </section>
 
