@@ -101,7 +101,9 @@
   try {
     var choice = readChoice();
     if (choice === 'granted') loadGA();
-    else if (choice !== 'denied') show();
+    // No measurement ID means analytics does not exist yet: stay silent rather
+    // than nag every visitor about a choice that has no effect.
+    else if (!choice && GA_ID) show();
   } catch (e) {
     // Never let a consent failure break the page.
   }
