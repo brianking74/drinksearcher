@@ -16,7 +16,7 @@
 (function () {
   'use strict';
 
-  var GID = 'G-E9K7W4Z1XG';
+  var GID = 'G-RCLN7EP0NZ';
   var choice = '';
   try { choice = localStorage.getItem('ds_analytics_consent') || ''; } catch (e) {}
 
