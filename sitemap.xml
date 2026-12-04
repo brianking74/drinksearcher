@@ -9,4 +9,7 @@
   <url><loc>https://drinksearcher.net/signin</loc><priority>0.3</priority></url>
   <url><loc>https://drinksearcher.net/signup</loc><priority>0.3</priority></url>
   <url><loc>https://drinksearcher.net/list-your-business</loc><priority>0.6</priority></url>
+  <url><loc>https://drinksearcher.net/forum</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://drinksearcher.net/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://drinksearcher.net/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

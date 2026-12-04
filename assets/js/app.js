@@ -673,6 +673,14 @@ function footerHTML() {
           <small>Local bottle discovery — verified Hong Kong stock, honest pricing, direct links to the suppliers who sell it.</small>
         </div>
       </div>
+      <div class="container footer-bottom">
+        <small>© ${new Date().getFullYear()} DrinkSearcher. All rights reserved.</small>
+        <div class="footer-legal">
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms of Service</a>
+          <button type="button" data-consent-reset>Cookie preferences</button>
+        </div>
+      </div>
     </footer>`;
 }
 
