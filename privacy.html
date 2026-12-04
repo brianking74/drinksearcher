@@ -65,8 +65,8 @@
       <p>When you sign in, your session is kept in your browser's local storage so you stay signed in between pages. This is required for the site to work and cannot be switched off while you are signed in.</p>
       <h3>Our own analytics (always on)</h3>
       <p>We record aggregate events &mdash; page views, searches, which listings were shown &mdash; against a random identifier held only in that tab's session storage. It is discarded when you close the tab. This uses no cookies, sets no identifier that follows you to other sites, and cannot be used to identify you. It tells us how many people searched for a bottle, not who they were.</p>
-      <h3>Google Analytics (only if you accept)</h3>
-      <p>If you accept analytics cookies, we load Google Analytics 4. It sets first-party cookies named <code>_ga</code> and <code>_ga_&lt;id&gt;</code>, and records pages viewed, referring site, approximate location (city), device and browser type, and interactions such as searches. We use it with IP anonymisation and without advertising features, and we do not link it to your account. Google's retention for this data is 14 months.</p>
+      <h3>Google Tag Manager and Google Analytics (only if you accept)</h3>
+      <p>If you accept analytics cookies, we load a Google Tag Manager container which loads Google Analytics 4. Google Analytics sets first-party cookies named <code>_ga</code> and <code>_ga_&lt;id&gt;</code>, and records pages viewed, referring site, approximate location (city), device and browser type, and interactions such as searches. We use it with IP anonymisation and without advertising features, and we do not link it to your account. Google's retention for this data is 14 months.</p>
       <p><strong>Nothing from Google is loaded until you click Accept.</strong> If you decline, no Google Analytics script runs, no Google cookies are set, and the site works exactly the same.</p>
       <p>You can change your mind at any time using <a href="#" data-consent-reset>Cookie preferences</a> in the footer, or by clearing site data in your browser. Blocking cookies in your browser settings also works &mdash; only analytics is affected.</p>
 
@@ -79,7 +79,7 @@
           <tr><td>Vercel</td><td>Hosting and content delivery</td><td>Request logs including IP address</td></tr>
           <tr><td>Cloudinary</td><td>Image and video hosting</td><td>Images you upload</td></tr>
           <tr><td>Stripe</td><td>Payments, invoices and subscriptions</td><td>Billing name, email, card details, subscription data</td></tr>
-          <tr><td>Google</td><td>Analytics (with consent) and web fonts</td><td>Usage data, IP address</td></tr>
+          <tr><td>Google</td><td>Tag Manager and Analytics (with consent), and web fonts</td><td>Usage data, IP address</td></tr>
           <tr><td>Cloudflare</td><td>Turnstile bot check on our forms</td><td>Browser signals and IP address</td></tr>
           <tr><td>Resend</td><td>Transactional email</td><td>Recipient email address and message content</td></tr>
         </tbody>
@@ -135,5 +135,5 @@
   </section>
 
 </main>
-<script src="assets/js/data.js?v=113"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/supabase.js?v=150"></script><script src="assets/js/premium.js?v=156"></script><script src="assets/js/analytics.js?v=3"></script><script src="assets/js/features.js?v=2"></script><script src="assets/js/ds-analytics.js?v=2"></script><script src="assets/js/app.js?v=255"></script>
+<script src="assets/js/data.js?v=113"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/supabase.js?v=150"></script><script src="assets/js/premium.js?v=156"></script><script src="assets/js/analytics.js?v=3"></script><script src="assets/js/features.js?v=2"></script><script src="assets/js/ds-analytics.js?v=3"></script><script src="assets/js/app.js?v=255"></script>
 </body></html>

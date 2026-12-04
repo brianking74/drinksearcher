@@ -1,17 +1,23 @@
 // assets/js/ds-analytics.js
-// Google Analytics 4, gated behind explicit consent.
+// Google Tag Manager, gated behind explicit consent.
 //
-// While GA_ID is empty this file does nothing at all: no script, no banner, no
-// cookies. Paste a GA4 measurement ID (G-XXXXXXXXXX) below and the consent
-// banner starts appearing; Google Analytics is only loaded after a visitor
-// clicks Accept. Decline and nothing from Google is ever fetched.
+// GTM-WZLKC66B is a *container*, not a measurement ID. The container itself
+// records nothing: it only runs the tags configured inside the GTM UI. To get
+// visit data there must be a Google tag / GA4 tag inside that container
+// pointing at a Google Analytics 4 property (G-XXXXXXXXXX).
+//
+// Consent behaviour:
+//   - Nothing from Google is fetched until a visitor clicks Accept. Decline and
+//     no request is ever made to googletagmanager.com.
+//   - ?gtm_debug=1 in the URL loads the container immediately, so GTM Preview
+//     Mode can be tested without accepting first.
 //
 // This is separate from assets/js/analytics.js, which is our own first-party,
 // cookie-free event log and is unaffected by this file.
 (function () {
   'use strict';
 
-  var GA_ID = ''; // <-- paste the GA4 measurement ID here, e.g. 'G-ABC123XYZ'
+  var GTM_ID = 'GTM-WZLKC66B';
   var STORE = 'ds_analytics_consent';
   var loaded = false;
 
@@ -22,24 +28,31 @@
     try { localStorage.setItem(STORE, v); } catch (e) {}
   }
 
-  function loadGA() {
-    if (loaded || !GA_ID) return;
+  function loadGTM() {
+    if (loaded || !GTM_ID) return;
     loaded = true;
+
     window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    var s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
-    document.head.appendChild(s);
-    window.gtag('js', new Date());
-    // Analytics only. No advertising or remarketing signals, ever.
+    if (!window.gtag) {
+      window.gtag = function () { window.dataLayer.push(arguments); };
+    }
+
+    // Analytics on, advertising off. Pushed before the container loads, so any
+    // GA4 tag inside GTM sees the choice from its very first hit.
     window.gtag('consent', 'default', {
       ad_storage: 'denied',
       ad_user_data: 'denied',
       ad_personalization: 'denied',
       analytics_storage: 'granted'
     });
-    window.gtag('config', GA_ID, { anonymize_ip: true });
+    window.gtag('js', new Date());
+
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(GTM_ID);
+    document.head.appendChild(s);
   }
 
   var el = null;
@@ -50,30 +63,23 @@
     el.className = 'ds-consent';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Analytics cookies');
-    el.innerHTML = GA_ID
-      ? '<div class="ds-consent-inner">' +
-          '<p>We use Google Analytics to see which pages help people find bottles. Nothing from Google is loaded until you accept. <a href="privacy.html">Privacy policy</a></p>' +
-          '<div class="ds-consent-actions">' +
-            '<button type="button" class="btn btn-primary btn-small" data-consent="granted">Accept</button>' +
-            '<button type="button" class="btn btn-ghost btn-small" data-consent="denied">Decline</button>' +
-          '</div>' +
-        '</div>'
-      : '<div class="ds-consent-inner">' +
-          '<p>Analytics is currently switched off, so there is nothing to choose. When it is enabled you will be asked here. <a href="privacy.html">Privacy policy</a></p>' +
-          '<div class="ds-consent-actions">' +
-            '<button type="button" class="btn btn-ghost btn-small" data-consent="dismiss">Close</button>' +
-          '</div>' +
-        '</div>';
+    el.innerHTML =
+      '<div class="ds-consent-inner">' +
+        '<p>We use Google Analytics to see which pages help people find bottles. Nothing from Google is loaded until you accept. <a href="privacy.html">Privacy policy</a></p>' +
+        '<div class="ds-consent-actions">' +
+          '<button type="button" class="btn btn-primary btn-small" data-consent="granted">Accept</button>' +
+          '<button type="button" class="btn btn-ghost btn-small" data-consent="denied">Decline</button>' +
+        '</div>' +
+      '</div>';
     document.body.appendChild(el);
 
     el.addEventListener('click', function (e) {
       var b = e.target.closest('[data-consent]');
       if (!b) return;
       var v = b.getAttribute('data-consent');
-      if (v === 'dismiss') { hide(); return; }
       writeChoice(v);
       hide();
-      if (v === 'granted') loadGA();
+      if (v === 'granted') loadGTM();
     });
     return el;
   }
@@ -99,11 +105,12 @@
   });
 
   try {
+    var previewing = /(^|[?&])gtm_debug=/.test(location.search);
     var choice = readChoice();
-    if (choice === 'granted') loadGA();
-    // No measurement ID means analytics does not exist yet: stay silent rather
-    // than nag every visitor about a choice that has no effect.
-    else if (!choice && GA_ID) show();
+    if (previewing || choice === 'granted') loadGTM();
+    // No container configured means there is no choice to offer: stay silent
+    // rather than nag every visitor about something that has no effect.
+    else if (!choice && GTM_ID) show();
   } catch (e) {
     // Never let a consent failure break the page.
   }
@@ -113,3 +120,12 @@
     reset: function () { try { localStorage.removeItem(STORE); } catch (e) {} show(); }
   };
 })();
+
+// TO FINISH THE SETUP (one-time, in the Google UI - no further code needed):
+//   1. analytics.google.com -> Admin -> Create property (Hong Kong, HKD) ->
+//      Web stream for drinksearcher.net -> copy the G-XXXXXXXXXX ID.
+//   2. tagmanager.google.com -> container GTM-WZLKC66B -> Tags -> New ->
+//      "Google tag" -> paste that G- ID -> Trigger: All Pages -> Save.
+//   3. Submit and Publish the container version.
+// Until a Google tag inside the container is published, it loads but records
+// nothing.
