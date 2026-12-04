@@ -47,7 +47,7 @@
 
       document.title = guide.title + ' — drinksearcher.net';
       var desc = document.querySelector('meta[name="description"]');
-      if (desc) desc.content = guide.excerpt || 'DrinkSearcher.HK guide.';
+      if (desc) desc.content = guide.excerpt || 'DrinkSearcher guide.';
 
       var allRes = await sb.from('guides').select('title,slug,topic').eq('published', true).order('created_at', { ascending: false });
       var sidebarTopics = {};

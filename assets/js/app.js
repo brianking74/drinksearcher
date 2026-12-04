@@ -676,8 +676,10 @@ function footerHTML() {
       <div class="container footer-bottom">
         <small>© ${new Date().getFullYear()} DrinkSearcher. All rights reserved.</small>
         <div class="footer-legal">
+          <a href="about.html">About</a>
           <a href="privacy.html">Privacy Policy</a>
           <a href="terms.html">Terms of Service</a>
+          <a href="mailto:hello@drinksearcher.net">Contact</a>
           <button type="button" data-consent-reset>Cookie preferences</button>
         </div>
       </div>
@@ -930,11 +932,11 @@ async function renderHomepage() {
             ${dsFeature('venues') ? '<button class="search-tab" type="button" data-home-search-type="venues">🥂 Bars & Restaurants</button>' : ''}
           </div>
           <div class="search-box">
-            <input class="input" id="home-search-input" placeholder="Search Château Margaux, Yamazaki 12, Hibiki..." />
+            <input class="input" id="home-search-input" placeholder="Search Nikka From The Barrel, Pommery Brut, Château Margaux..." />
             <button class="btn btn-primary" id="home-search-submit" type="button">Search</button>
           </div>
           <div style="margin-top:14px" class="chip-row">
-            <button class="chip" type="button" data-home-chip="Margaux">Margaux</button><button class="chip" type="button" data-home-chip="Yamazaki 12">Yamazaki 12</button><button class="chip" type="button" data-home-chip="Champagne Brunch">Champagne Brunch</button><button class="chip" type="button" data-home-chip="Sake Tasting">Sake Tasting</button><button class="chip" type="button" data-home-chip="Central Bars">Central Bars</button><button class="chip" type="button" data-home-chip="Non-Alcoholic">Non-Alcoholic</button>
+            <button class="chip" type="button" data-home-chip="Margaux">Margaux</button><button class="chip" type="button" data-home-chip="Nikka From The Barrel">Nikka From The Barrel</button><button class="chip" type="button" data-home-chip="Pommery">Pommery</button><button class="chip" type="button" data-home-chip="Sake Tasting">Sake Tasting</button><button class="chip" type="button" data-home-chip="Central Bars">Central Bars</button><button class="chip" type="button" data-home-chip="Non-Alcoholic">Non-Alcoholic</button>
           </div>
         </div>
         ${statBlockHTML({ bottles: allDrinks.length, suppliers: sData.enhanced.length + sData.featured.length + sData.standard.length, venues: vData.enhanced.length + vData.featured.length + vData.standard.length })}
@@ -955,7 +957,7 @@ async function renderHomepage() {
         <div class="promise-shell">
           <div class="promise-photo"><img src="assets/images/sommelier.jpg" alt="Sommelier pouring wine"></div>
           <div class="promise-copy">
-            <span class="eyebrow">Why Drinksearcher.hk</span>
+            <span class="eyebrow">Why DrinkSearcher</span>
             <h2>The <span class="text-jade headline-script">Hong Kong</span> Promise</h2>
             <p class="lead" style="margin-top:16px;">We built this platform to solve the “phantom inventory” problem. No more finding a great bottle only to realise it ships from overseas and is out of stock.</p>
             <div class="promise-points">
@@ -1602,7 +1604,7 @@ async function renderPricingPage() {
             <h3>Merchant Enhanced</h3>
             <p class="muted">Stronger visibility and 100 listings for early supporters.</p>
             <div class="price"><span class="amount">HK$388</span><span class="price-period">/ month</span></div>
-            <div class="price-note"><s>HK$980</s> · founding price, locked for life</div>
+            <div class="price-note"><s>HK$980</s> standard rate · founding price locked for life</div>
             <ul class="feature-list">
               <li>Everything in Starter</li>
               <li>100 product listings</li>
@@ -1616,16 +1618,15 @@ async function renderPricingPage() {
           <article class="price-card featured-tier">
             <span class="badge pink">Featured</span>
             <h3>Merchant Featured</h3>
-            <p class="muted">Our fullest merchant package — 500 listings, featured placement and EDM reach.</p>
+            <p class="muted">High-visibility reach — up to 500 listings, featured placement and EDM inclusion.</p>
             <div class="price"><span class="amount">HK$888</span><span class="price-period">/ month</span></div>
-            <div class="price-note"><s>HK$1,488</s> · founding price, locked for life</div>
+            <div class="price-note"><s>HK$1,488</s> standard rate · founding price locked for life</div>
             <ul class="feature-list">
               <li>Everything in Enhanced</li>
               <li>Up to 500 product listings</li>
               <li>Featured directory placement</li>
               <li>Direct links to products on your site</li>
-              <li>List your events</li>
-              <li>Inclusion in marketing EDMs</li>
+                            <li>Inclusion in marketing EDMs</li>
               <li>Click insights: full dashboard + benchmarks</li>
             </ul>
             <button class="btn btn-primary btn-block" type="button" data-checkout-plan="merchant_featured" data-action="startCheckout('merchant_featured')">Choose Featured</button>
@@ -1636,7 +1637,7 @@ async function renderPricingPage() {
             <p class="muted">The whole catalogue, top placement, and a managed hand.</p>
             <div class="price"><span class="amount">HK$2,480</span><span class="price-period">/ month</span></div>
             <ul class="feature-list">
-              <li>Everything in Enhanced</li>
+              <li>Everything in Featured</li>
               <li>Unlimited product listings</li>
               <li>Featured directory placement</li>
               <li>Homepage premium supplier block</li>
@@ -1672,7 +1673,7 @@ async function renderPricingPage() {
             <h3>Venue Enhanced</h3>
             <p class="muted">A stronger story and direct booking conversion.</p>
             <div class="price"><span class="amount">HK$388</span><span class="price-period">/ month</span></div>
-            <div class="price-note"><s>HK$980</s> · founding price, locked for life</div>
+            <div class="price-note"><s>HK$980</s> standard rate · founding price locked for life</div>
             <ul class="feature-list">
               <li>Everything in Starter</li>
               <li>Enhanced venue page</li>
@@ -1688,7 +1689,7 @@ async function renderPricingPage() {
             <h3>Venue Enhanced + Events</h3>
             <p class="muted">For venues hosting frequent tastings and guest shifts.</p>
             <div class="price"><span class="amount">HK$688</span><span class="price-period">/ month</span></div>
-            <div class="price-note"><s>HK$1,480</s> · founding price, locked for life</div>
+            <div class="price-note"><s>HK$1,480</s> standard rate · founding price locked for life</div>
             <ul class="feature-list">
               <li>Everything in Venue Enhanced</li>
               <li>Unlimited event listings</li>
@@ -1732,7 +1733,7 @@ function renderLeadCapturePage() {
   // Venue onboarding is off with the venue directory: a venue that signed up now
   // would land on a profile nobody can reach.
   const requestedType = (queryParam('type') === 'venue' && !dsFeature('venues')) ? 'merchant' : (queryParam('type') || 'merchant');
-  const requestedPlan = queryParam('plan') || (requestedType === 'venue' ? 'venue-enhanced' : 'merchant-enhanced');
+  const requestedPlan = queryParam('plan') || (requestedType === 'venue' ? 'venue-enhanced' : 'merchant-starter');
   const source = queryParam('source') || 'site';
   const claimSlug = queryParam('claim') || '';
   let resolvedClaimType = '';
@@ -1754,8 +1755,8 @@ function renderLeadCapturePage() {
     ? `<div class="notice">Signed in as ${user.email}. Your details are prefilled and any submission will appear in your account dashboard.</div>`
     : `<div class="notice">Have an account already? <a class="text-jade" href="signin.html">Sign in</a> to prefill your details and track submissions.</div>`;
   app.innerHTML = `
-    <section class="hero" style="min-height:62vh;"><div class="hero-media" style="background-image:url('${requestedType === 'venue' ? siteImages.rooftop : siteImages.shop}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">List your business / Claim your venue</span><h1>${requestedType === 'venue' ? 'Claim your venue and start turning visibility into bookings.' : 'List your business and start turning discovery into sales.'}</h1><p class="lead">Tell us about your business and we'll help match you with the right listing, profile, and visibility options.</p><div class="hero-actions"><a class="btn btn-primary" href="pricing.html">Back to pricing</a><a class="btn btn-ghost" href="${user ? 'account.html' : 'signin.html'}">${user ? 'My account' : 'Sign in'}</a></div></div><div class="search-shell"><span class="eyebrow">Application form</span>${signedInNote}<div class="notice">Start with the right listing and we’ll organise the details you need for profile, visibility, and next-step setup.</div><form id="lead-form" class="form-grid" style="margin-top:14px;"><select class="select full" name="listingType"><option value="merchant" ${requestedType === 'merchant' ? 'selected' : ''}>Supplier / Merchant</option>${dsFeature('venues') ? `<option value="venue" ${requestedType === 'venue' ? 'selected' : ''}>Bar / Restaurant / Venue</option>` : ''}</select><input class="input" name="businessName" placeholder="Business name" required /><input class="input" name="contactName" placeholder="Contact name" value="${user?.name || ''}" required /><input class="input" name="email" type="email" placeholder="Email" value="${user?.email || ''}" required /><select class="select" name="businessType" id="lead-business-type" aria-label="Business type">${businessTypeOptions(requestedType)}</select>${!user ? '<input class="input full" name="password" type="password" placeholder="Create password (required for new accounts)" required />' : ''}<div class="turnstile-mount" style="margin-top:12px;"></div><button class="btn btn-primary full" type="submit">Create Account</button></form><div id="lead-notice"></div></div></div></section>
-    <section class="section"><div class="container grid grid-2"><div class="panel"><span class="eyebrow">What happens next</span><h2 style="margin:14px 0;">What happens next.</h2><div class="muted" style="display:grid; gap:12px;"><span>• We review your application and listing details.</span><span>• If you're signed in, your account information pre-fills automatically.</span><span>• We confirm the right plan, profile type, and any featured add-ons.</span><span>• Once approved, your business can appear across the directory, profile pages, and relevant discovery sections.</span></div></div><div class="panel"><span class="eyebrow">Why this matters</span><h2 style="margin:14px 0;">Why list on drinksearcher.net.</h2><p class="muted">This is where suppliers and venues move from browsing to joining — with a clear path into profiles, product visibility, featured placements, and direct customer discovery.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-ghost btn-small" href="suppliers.html">View suppliers</a><a class="btn btn-ghost btn-small" href="bars-restaurants.html">View venues</a></div></div></div></section>`;
+    <section class="hero" style="min-height:62vh;"><div class="hero-media" style="background-image:url('${requestedType === 'venue' ? siteImages.rooftop : siteImages.shop}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">${requestedType === 'venue' ? 'Claim your venue' : 'List your business'}</span><h1>${requestedType === 'venue' ? 'Claim your venue and start turning visibility into bookings.' : 'List your business and start turning discovery into sales.'}</h1><p class="lead">Tell us about your business and we'll help match you with the right listing, profile, and visibility options.</p><div class="hero-actions"><a class="btn btn-primary" href="pricing.html">Back to pricing</a><a class="btn btn-ghost" href="${user ? 'account.html' : 'signin.html'}">${user ? 'My account' : 'Sign in'}</a></div></div><div class="search-shell"><span class="eyebrow">Application form</span>${signedInNote}<div class="notice" style="background:rgba(120,180,140,.09);border-color:rgba(120,180,140,.28);color:#d9ecda;"><strong>Free to start.</strong> A free company profile with up to 25 products, no card required. Every listing is reviewed by our team before it goes live.</div><form id="lead-form" class="form-grid" style="margin-top:14px;"><select class="select full" name="listingType"><option value="merchant" ${requestedType === 'merchant' ? 'selected' : ''}>Supplier / Merchant</option>${dsFeature('venues') ? `<option value="venue" ${requestedType === 'venue' ? 'selected' : ''}>Bar / Restaurant / Venue</option>` : ''}</select><input class="input" name="businessName" placeholder="Business name" required /><input class="input" name="contactName" placeholder="Contact name" value="${user?.name || ''}" required /><input class="input" name="email" type="email" placeholder="Email" value="${user?.email || ''}" required /><input class="input" name="phone" type="tel" placeholder="Phone / WhatsApp (optional)" /><input class="input full" name="website" type="url" placeholder="Website or online shop (optional)" /><select class="select" name="businessType" id="lead-business-type" aria-label="Business type">${businessTypeOptions(requestedType)}</select>${!user ? '<input class="input full" name="password" type="password" placeholder="Create password (required for new accounts)" required />' : ''}<div class="turnstile-mount" style="margin-top:12px;"></div><button class="btn btn-primary full" type="submit">${user ? 'Submit application' : 'Create account and submit'}</button><p class="muted" style="font-size:.76rem;margin:10px 0 0;">By submitting you agree to our <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p></form><div id="lead-notice"></div></div></div></section>
+    <section class="section"><div class="container grid grid-2"><div class="panel"><span class="eyebrow">What happens next</span><h2 style="margin:14px 0;">What happens next.</h2><div class="muted" style="display:grid; gap:12px;"><span>• We review your application and listing details.</span><span>• If you're signed in, your account information pre-fills automatically.</span><span>• We confirm the right plan, profile type, and any featured add-ons.</span><span>• Once approved, your business can appear across the directory, profile pages, and relevant discovery sections.</span></div></div><div class="panel"><span class="eyebrow">Why this matters</span><h2 style="margin:14px 0;">Why list on drinksearcher.net.</h2><p class="muted">This is where suppliers and venues move from browsing to joining — with a clear path into profiles, product visibility, featured placements, and direct customer discovery.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-ghost btn-small" href="suppliers.html">View suppliers</a>${dsFeature('venues') ? '<a class="btn btn-ghost btn-small" href="bars-restaurants.html">View venues</a>' : ''}</div></div></div></section>`;
 
   mountTurnstile(app);
 
@@ -2096,10 +2097,10 @@ async function renderSupplierProfile() {
 
   app.innerHTML = `
     <section class="profile-hero"><div class="hero-media" style="background-image:url('${heroBg}')"></div><div class="container profile-content"><div>${logo ? `<img src="${safe(logo)}" alt="Logo" style="width:80px;height:80px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.18);margin-bottom:16px;" />` : ''}<span class="kicker">${profile.tier === 'enhanced' ? 'Featured supplier' : 'Supplier'}</span><h1>${safe(name)}</h1>${summary ? `<p class="lead" style="margin-top:16px;">${safe(summary)}</p>` : ''}<div class="info-strip">${claimed ? `<div class="info-chip"><div class="muted">${/online/i.test(area) ? 'Availability' : 'Visit us'}</div><strong>${safe(area)}</strong></div>` : ''}<div class="info-chip"><div class="muted">Specialty</div><strong>${safe(specialty || 'Drinks')}</strong></div>${claimed ? `<div class="info-chip"><div class="muted">Website</div><strong>Online store</strong></div>` : ''}<div class="info-chip"><div class="muted">Listing</div><strong>${claimed ? 'Verified profile' : 'Unclaimed listing'}</strong></div></div></div><div class="panel"><span class="eyebrow">Quick actions</span><div class="inline-actions" style="margin-top:16px;">${claimed && website !== '#' ? `<a class="btn btn-primary" href="${safe(website)}" target="_blank" rel="noreferrer">Visit supplier website</a>` : ''}${saveButton({id:`supplier:${slug}`, name, kind:'supplier', href:`supplier-template.html?slug=${slug}`, meta:area})}</div>${claimed ? `<hr class="sep"><div class="muted" style="display:grid; gap:8px;">${phone ? `<span>${safe(phone)}</span>` : ''}<span>${safe(specialty || '')}</span></div>` : `<hr class="sep"><p class="muted" style="font-size:.82rem;">This listing hasn't been claimed yet — contact details appear once the owner verifies their profile.</p>`}</div></div></section>
-    <div class="anchor-nav"><div class="container"><a class="anchor-link active" href="#catalogue">Catalogue</a><a class="anchor-link" href="#overview">Overview</a><a class="anchor-link" href="#events">Events</a><a class="anchor-link" href="#contact">Contact</a></div></div>
+    <div class="anchor-nav"><div class="container"><a class="anchor-link active" href="#catalogue">Catalogue</a><a class="anchor-link" href="#overview">Overview</a>${dsFeature('events') ? '<a class="anchor-link" href="#events">Events</a>' : ''}<a class="anchor-link" href="#contact">Contact</a></div></div>
     <section id="catalogue" class="section-tight"><div class="container"><div class="section-head"><div><span class="eyebrow">Catalogue</span><h2>Bottles and categories to start with.</h2><p class="lead" style="margin-top:14px;">Live products this supplier has listed with us.</p></div></div>${catalogueHTML}</div></section>
-    <section id="overview" class="section"><div class="container split"><div><span class="eyebrow">Overview</span><h2>Why shoppers use this supplier.</h2><p class="lead" style="margin-top:16px;">Get a quick sense of what this merchant does best, the bottle categories they are known for, and the easiest route to browse or buy locally.</p></div><div class="panel"><div class="muted" style="display:grid; gap:12px;">${sellingPoints.length ? sellingPoints.map(i => `<span>• ${i}</span>`).join('') : '<span>• Hong Kong supplier</span><span>• Direct store links</span><span>• Local availability</span>'}</div></div></div></section>
-    <section id="events" class="section"><div class="container"><div class="section-head"><div><span class="eyebrow">Supplier events</span><h2>Tastings and activations worth watching.</h2><p class="lead" style="margin-top:14px;">Supplier tastings and launches worth planning your calendar around.</p></div></div>${eventsHTML}</div></section>
+    <section id="overview" class="section"><div class="container split"><div><span class="eyebrow">Overview</span><h2>${claimed ? 'Why shoppers use this supplier.' : 'About this listing.'}</h2><p class="lead" style="margin-top:16px;">${claimed ? 'Get a quick sense of what this merchant does best, the bottle categories they are known for, and the easiest route to browse or buy locally.' : 'This business appears in our Hong Kong supplier directory. The owner has not claimed the listing yet, so stock and store links are not shown.'}</p></div><div class="panel"><div class="muted" style="display:grid; gap:12px;">${sellingPoints.length ? sellingPoints.map(i => `<span>• ${i}</span>`).join('') : (claimed ? '<span>• Hong Kong supplier</span><span>• Direct store links</span><span>• Local availability</span>' : '<span>• Listed in our Hong Kong supplier directory</span><span>• Profile not yet claimed by the business</span>')}</div></div></div></section>
+    ${dsFeature('events') ? `<section id="events" class="section"><div class="container"><div class="section-head"><div><span class="eyebrow">Supplier events</span><h2>Tastings and activations worth watching.</h2><p class="lead" style="margin-top:14px;">Supplier tastings and launches worth planning your calendar around.</p></div></div>${eventsHTML}</div></section>` : ''}
     <section id="contact" class="section"><div class="container ${claimed ? '' : 'grid grid-2'}"><div class="panel"><span class="eyebrow">Contact</span><h3 style="margin:14px 0;">Ready to browse or buy?</h3><div class="muted" style="display:grid; gap:10px;">${claimed ? `${phone ? `<span>${safe(phone)}</span>` : ''}<span>${safe(area || 'Hong Kong')}</span><span><a href="${safe(website)}" target="_blank" rel="noreferrer">${website === '#' ? 'Visit website' : safe(website)}</a></span>` : `<span>Contact details are hidden until this listing is claimed. <a class="text-gold" href="list-your-business.html?type=merchant&claim=${encodeURIComponent(slug)}">Claim this listing</a> to add them.</span>`}</div></div>${claimed ? '' : `<div class="panel"><span class="eyebrow">Own this supplier listing?</span><h3 style="margin:14px 0;">Get your profile live</h3><p class="muted">Add your story, catalogue, and store links so shoppers can move from discovery to purchase more easily.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-primary btn-small" href="list-your-business.html?type=merchant&claim=${encodeURIComponent(slug)}">Claim this listing</a></div></div>`}</div></section>`;
   bindSaveButtons(app);
 }
@@ -2234,7 +2235,7 @@ async function renderSignUpPage() {
   const app = $('#app');
   try { await dsAuth.signOut(); } catch {}
   app.innerHTML = `
-    <section class="hero" style="min-height:58vh;"><div class="hero-media" style="background-image:url('${siteImages.event}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">Create account</span><h1>Create your account.</h1><p class="lead">Create an account to save bottles, track enquiries, and manage your supplier profile in one place.</p></div><div class="search-shell"><span class="eyebrow">Sign up</span><form id="signup-form" class="form-grid" style="margin-top:14px;"><input class="input" name="name" placeholder="Full name" required /><input class="input" name="city" placeholder="Preferred district" required /><input class="input full" name="email" type="email" placeholder="Email" required /><input class="input full" name="password" type="password" placeholder="Create password" required /><div class="turnstile-mount" style="margin-top:12px;"></div><button class="btn btn-primary full" type="submit">Create account</button></form><div id="signup-notice"></div><p class="muted" style="margin-top:16px;">Already have an account? <a class="text-jade" href="signin.html">Sign in</a></p></div></div></section>`;
+    <section class="hero" style="min-height:58vh;"><div class="hero-media" style="background-image:url('${siteImages.event}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">Create account</span><h1>Create your account.</h1><p class="lead">Create an account to save bottles, track enquiries, and manage your supplier profile in one place.</p></div><div class="search-shell"><span class="eyebrow">Sign up</span><form id="signup-form" class="form-grid" style="margin-top:14px;"><input class="input" name="name" placeholder="Full name" required /><input class="input" name="city" placeholder="Preferred district" required /><input class="input full" name="email" type="email" placeholder="Email" required /><input class="input full" name="password" type="password" placeholder="Create password" required /><div class="turnstile-mount" style="margin-top:12px;"></div><button class="btn btn-primary full" type="submit">Create account</button><p class="muted" style="font-size:.76rem;margin:10px 0 0;">By creating an account you agree to our <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p></form><div id="signup-notice"></div><p class="muted" style="margin-top:16px;">Already have an account? <a class="text-jade" href="signin.html">Sign in</a></p></div></div></section>`;
   mountTurnstile(app);
   const form = $('#signup-form');
   const notice = $('#signup-notice');
@@ -3158,7 +3159,7 @@ async function renderBusinessDashboardPage() {
           { k: 'listings', t: 'Up to 100 product listings' },
           { k: 'placement', t: 'Enhanced directory placement' },
           { k: 'import', t: 'Google Sheets + CSV inventory import' },
-          { k: 'scan', t: 'Events + Website scan' },
+          { k: 'scan', t: 'Website product scan' },
           { k: 'homepage', t: 'Homepage featured eligibility' }
         ] },
       { key: 'merchant_featured', name: 'Merchant Featured', rank: 2, price: 'HK$888', was: 'HK$1,488', listings: '500 listings', tier: 'Featured', founding: true, checkout: 'merchant_featured',
@@ -3167,9 +3168,8 @@ async function renderBusinessDashboardPage() {
           { k: 'listings', t: 'Up to 500 product listings' },
           { k: 'placement', t: 'Featured directory placement' },
           { k: 'import', t: 'Google Sheets + CSV inventory import' },
-          { k: 'scan', t: 'Events + Website scan' },
+          { k: 'scan', t: 'Website product scan' },
           { k: 'links', t: 'Direct links to your products' },
-          { k: 'events', t: 'List your events' },
           { k: 'edm', t: 'Inclusion in marketing EDMs' }
         ] },
       { key: 'merchant_premium', name: 'Merchant Premium', rank: 3, price: 'HK$2,480', was: '', listings: 'Unlimited listings', tier: 'Premium', founding: false, checkout: 'merchant_premium', waitlist: 'list-your-business.html?type=merchant&plan=merchant-premium',
@@ -3178,9 +3178,8 @@ async function renderBusinessDashboardPage() {
           { k: 'listings', t: 'Unlimited product listings' },
           { k: 'placement', t: 'Featured directory placement' },
           { k: 'import', t: 'Google Sheets + CSV inventory import' },
-          { k: 'scan', t: 'Events + Website scan' },
+          { k: 'scan', t: 'Website product scan' },
           { k: 'links', t: 'Direct links to your products' },
-          { k: 'events', t: 'List your events' },
           { k: 'edm', t: 'Inclusion in marketing EDMs' },
           { k: 'block', t: 'Homepage premium block' }
         ] }
@@ -5874,7 +5873,7 @@ function renderNotFoundPage() {
         <div class="panel" style="margin-bottom:24px;">
           <span class="eyebrow">Search instead</span>
           <div class="search-box" style="margin-top:14px;">
-            <input class="input" id="notfound-query" type="search" placeholder="Search Château Margaux, Yamazaki 12, Hibiki..." value="${safe(priorQuery)}" aria-label="Search DrinkSearcher" />
+            <input class="input" id="notfound-query" type="search" placeholder="Search Nikka From The Barrel, Pommery Brut, Château Margaux..." value="${safe(priorQuery)}" aria-label="Search DrinkSearcher" />
             <button class="btn btn-primary" id="notfound-search" type="button">Search</button>
           </div>
         </div>
