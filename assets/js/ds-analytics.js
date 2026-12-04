@@ -28,6 +28,24 @@
     try { localStorage.setItem(STORE, v); } catch (e) {}
   }
 
+  // Withdrawing consent must actually remove what was already stored, otherwise
+  // "_ga" keeps identifying the visitor for two years despite the decline.
+  function clearGACookies() {
+    try {
+      var names = document.cookie.split(';')
+        .map(function (c) { return c.split('=')[0].trim(); })
+        .filter(function (n) { return /^_ga(_|$)/.test(n) || /^_gid$/.test(n) || /^_gat/.test(n) || /^_gcl/.test(n); });
+      var host = location.hostname.replace(/^www\./, '');
+      var scopes = ['', '; domain=' + location.hostname, '; domain=.' + host];
+      names.forEach(function (n) {
+        scopes.forEach(function (scope) {
+          document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + scope;
+          document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax' + scope;
+        });
+      });
+    } catch (e) {}
+  }
+
   function loadGTM() {
     if (loaded || !GTM_ID) return;
     loaded = true;
@@ -80,6 +98,7 @@
       writeChoice(v);
       hide();
       if (v === 'granted') loadGTM();
+      else clearGACookies();
     });
     return el;
   }
