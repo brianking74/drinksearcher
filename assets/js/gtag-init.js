@@ -20,6 +20,16 @@
   var choice = '';
   try { choice = localStorage.getItem('ds_analytics_consent') || ''; } catch (e) {}
 
+  // ?ga_debug=1 turns this browser into a debug device: every hit is routed to
+  // Google's debug endpoint and shows up in GA4 Admin -> DebugView. debug_mode
+  // belongs on the config, not on individual events - as an event parameter it
+  // does not reliably switch the endpoint.
+  var debugMode = /(^|[?&])ga_debug=1(&|$)/.test(location.search);
+  if (debugMode) {
+    try { localStorage.setItem('ds_analytics_consent', 'granted'); } catch (e) {}
+    choice = 'granted';
+  }
+
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
 
@@ -30,7 +40,8 @@
     analytics_storage: choice === 'granted' ? 'granted' : 'denied'
   });
   window.gtag('js', new Date());
-  window.gtag('config', GID, { anonymize_ip: true });
+  window.gtag('config', GID, { anonymize_ip: true, debug_mode: debugMode });
 
   window.DS_GTAG_ID = GID;
+  window.DS_GA_DEBUG = debugMode;
 })();
