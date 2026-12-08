@@ -2003,3 +2003,12 @@ hr.sep { border: 0; height: 1px; background: rgba(255,255,255,.06); margin: 18px
   .catalogue-row-media { aspect-ratio: 16/9; }
   .card-price { font-size: 1.75rem; }
 }
+
+/* --- Section head alignment --------------------------------------------- */
+/* A section head holding one block (no side CTA) was still aligned to "end".
+   When the flex direction collapses to column on narrow screens, the cross
+   axis is horizontal and that became a right-align: eyebrow, heading and lead
+   all pushed to the right edge. Single-block heads align left at every width. */
+.section-head:has(> div:only-child),
+.section-head.catalogue-head { align-items: flex-start; justify-content: flex-start; text-align: left; }
+.section-head.catalogue-head > div { margin: 0; }

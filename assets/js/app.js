@@ -2142,7 +2142,7 @@ async function renderSupplierProfile() {
   app.innerHTML = `
     <section class="profile-hero"><div class="hero-media" style="background-image:url('${heroBg}')"></div><div class="container profile-content"><div>${logo ? `<img src="${safe(logo)}" alt="Logo" style="width:80px;height:80px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.18);margin-bottom:16px;" />` : ''}<span class="kicker">${profile.tier === 'enhanced' ? 'Featured supplier' : 'Supplier'}</span><h1>${safe(name)}</h1>${summary ? `<p class="lead" style="margin-top:16px;">${safe(summary)}</p>` : ''}<div class="info-strip">${claimed ? `<div class="info-chip"><div class="muted">${/online/i.test(area) ? 'Availability' : 'Visit us'}</div><strong>${safe(area)}</strong></div>` : ''}<div class="info-chip"><div class="muted">Specialty</div><strong>${safe(specialty || 'Drinks')}</strong></div>${claimed ? `<div class="info-chip"><div class="muted">Website</div><strong>Online store</strong></div>` : ''}<div class="info-chip"><div class="muted">Listing</div><strong>${claimed ? 'Verified profile' : 'Unclaimed listing'}</strong></div></div></div><div class="panel"><span class="eyebrow">Quick actions</span><div class="inline-actions" style="margin-top:16px;">${claimed && website !== '#' ? `<a class="btn btn-primary" href="${safe(website)}" target="_blank" rel="noreferrer">Visit supplier website</a>` : ''}${saveButton({id:`supplier:${slug}`, name, kind:'supplier', href:`supplier-template.html?slug=${slug}`, meta:area})}</div>${claimed ? `<hr class="sep"><div class="muted" style="display:grid; gap:8px;">${phone ? `<span>${safe(phone)}</span>` : ''}<span>${safe(specialty || '')}</span></div>` : `<hr class="sep"><p class="muted" style="font-size:.82rem;">This listing hasn't been claimed yet — contact details appear once the owner verifies their profile.</p>`}</div></div></section>
     <div class="anchor-nav"><div class="container"><a class="anchor-link active" href="#catalogue">Catalogue</a><a class="anchor-link" href="#overview">Overview</a>${dsFeature('events') ? '<a class="anchor-link" href="#events">Events</a>' : ''}<a class="anchor-link" href="#contact">Contact</a></div></div>
-    <section id="catalogue" class="section-tight"><div class="container"><div class="section-head"><div><span class="eyebrow">Catalogue</span><h2>Bottles and categories to start with.</h2><p class="lead" style="margin-top:14px;">Live products this supplier has listed with us.</p></div></div>${catalogueHTML}</div></section>
+    <section id="catalogue" class="section-tight"><div class="container"><div class="section-head catalogue-head"><div><span class="eyebrow">Catalogue</span><h2>Bottles and categories to start with.</h2><p class="lead" style="margin-top:14px;">Live products this supplier has listed with us.</p></div></div>${catalogueHTML}</div></section>
     <section id="overview" class="section"><div class="container split"><div><span class="eyebrow">Overview</span><h2>${claimed ? 'Why shoppers use this supplier.' : 'About this listing.'}</h2><p class="lead" style="margin-top:16px;">${claimed ? 'Get a quick sense of what this merchant does best, the bottle categories they are known for, and the easiest route to browse or buy locally.' : 'This business appears in our Hong Kong supplier directory. The owner has not claimed the listing yet, so stock and store links are not shown.'}</p></div><div class="panel"><div class="muted" style="display:grid; gap:12px;">${sellingPoints.length ? sellingPoints.map(i => `<span>• ${i}</span>`).join('') : (claimed ? '<span>• Hong Kong supplier</span><span>• Direct store links</span><span>• Local availability</span>' : '<span>• Listed in our Hong Kong supplier directory</span><span>• Profile not yet claimed by the business</span>')}</div></div></div></section>
     ${dsFeature('events') ? `<section id="events" class="section"><div class="container"><div class="section-head"><div><span class="eyebrow">Supplier events</span><h2>Tastings and activations worth watching.</h2><p class="lead" style="margin-top:14px;">Supplier tastings and launches worth planning your calendar around.</p></div></div>${eventsHTML}</div></section>` : ''}
     <section id="contact" class="section"><div class="container ${claimed ? '' : 'grid grid-2'}"><div class="panel"><span class="eyebrow">Contact</span><h3 style="margin:14px 0;">Ready to browse or buy?</h3><div class="muted" style="display:grid; gap:10px;">${claimed ? `${phone ? `<span>${safe(phone)}</span>` : ''}<span>${safe(area || 'Hong Kong')}</span><span><a href="${safe(website)}" target="_blank" rel="noreferrer">${website === '#' ? 'Visit website' : safe(website)}</a></span>` : `<span>Contact details are hidden until this listing is claimed. <a class="text-gold" href="list-your-business.html?type=merchant&claim=${encodeURIComponent(slug)}">Claim this listing</a> to add them.</span>`}</div></div>${claimed ? '' : `<div class="panel"><span class="eyebrow">Own this supplier listing?</span><h3 style="margin:14px 0;">Get your profile live</h3><p class="muted">Add your story, catalogue, and store links so shoppers can move from discovery to purchase more easily.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-primary btn-small" href="list-your-business.html?type=merchant&claim=${encodeURIComponent(slug)}">Claim this listing</a></div></div>`}</div></section>`;
@@ -3050,6 +3050,7 @@ async function renderBusinessDashboardPage() {
         c.deliveryTime = biz.supplier.delivery_time || c.deliveryTime || '';
         c.minOrder = biz.supplier.min_order || c.minOrder || '';
         c.contactName = biz.supplier.contact_name || c.contactName || '';
+        c.listingStatus = biz.supplier.status || 'published';
       } else {
         const l = leadFor('merchant');
         const c = state.merchant;
@@ -3059,6 +3060,7 @@ async function renderBusinessDashboardPage() {
         c.district = prof.area || l.district || c.district;
         c.notes = l.notes || c.notes;
       }
+      state.hasApplication = !!biz.lead;
       // Venue
       if (biz.venue) {
         const c = state.venue;
@@ -3112,7 +3114,7 @@ async function renderBusinessDashboardPage() {
     state.listingCount = await countMyListings();
   } catch (e) {
     state.directoryTier = state.directoryTier || 'standard';
-    if (state.listingLimit == null) state.listingLimit = 10;
+    if (state.listingLimit == null) state.listingLimit = dsFreeListingLimit();
     if (state.listingCount == null) state.listingCount = 0;
   }
   // The database is the source of truth for a supplier's own catalogue.
@@ -3294,8 +3296,24 @@ async function renderBusinessDashboardPage() {
               </div>`).join('')}
             </div>
           </div>` : '';
+    // A new supplier's listing is not public until an admin publishes it. Say so
+    // here rather than letting them assume the silence means it is live.
+    const listingStatus = (config && config.listingStatus) || '';
+    const amberBanner = (title, body) => `<div class="notice" style="margin:0;background:rgba(189,161,111,.10);border:1px solid rgba(189,161,111,.30);border-radius:0;padding:16px clamp(16px,3vw,32px);"><strong>${title}</strong> <span class="muted">${body}</span></div>`;
+    let approvalBanner = '';
+    if (role === 'merchant') {
+      if (listingStatus === 'pending') {
+        approvalBanner = amberBanner('Awaiting approval —', 'your listing is saved but not yet visible in the public directory. We review every new supplier before it goes live; you can keep editing in the meantime and we will email you when it is published.');
+      } else if (listingStatus === 'rejected') {
+        approvalBanner = `<div class="notice" style="margin:0;background:rgba(255,46,126,.10);border:1px solid rgba(255,46,126,.28);border-radius:0;padding:16px clamp(16px,3vw,32px);color:#ffd0e2;"><strong>Not approved —</strong> this listing is hidden from the directory. Reply to our email or contact hello@drinksearcher.net and we will tell you what needs to change.</div>`;
+      } else if (!config.listingStatus && !config.supplierId && state.hasApplication) {
+        approvalBanner = amberBanner('Application received —', 'we are reviewing your details. Your profile is not public yet; this page fills in as soon as it is approved.');
+      }
+    }
+
     const html = `
       <div class="dashboard-shell">
+        ${approvalBanner}
         <section class="hero" style="min-height:52vh;">
           <div class="hero-media" style="background-image:url('${role === 'merchant' ? siteImages.shop : siteImages.rooftop}')"></div>
           <div class="container hero-grid">
