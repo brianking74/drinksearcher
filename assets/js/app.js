@@ -782,6 +782,21 @@ function dsPrice(value) {
   return num ? 'HK$' + num : raw;
 }
 
+// Wide one-per-row product layout, used when a supplier has few bottles.
+function renderCatalogueRow(item) {
+  const href = `product.html?name=${slugify(item.name)}`;
+  const img = dsImage(item.image, 'bottle') || 'assets/images/bottle-placeholder.svg';
+  return `<article class="catalogue-row">
+    <a class="catalogue-row-media" href="${href}" aria-label="${safe(item.name)}"><img src="${safe(img)}" alt="${safe(item.name)}" onerror="this.src='assets/images/bottle-placeholder.svg'" /></a>
+    <div class="catalogue-row-body">
+      <h3><a href="${href}">${safe(item.name)}</a></h3>
+      <div class="card-price-row"><span class="card-price">${safe(dsPrice(item.price))}</span>${item.type ? `<span class="card-price-tag">${safe(item.type)}</span>` : ''}</div>
+      ${item.description ? `<p class="muted card-copy">${safe(item.description)}</p>` : ''}
+      <div class="inline-actions"><a class="btn btn-primary btn-small" href="${href}">View bottle</a></div>
+    </div>
+  </article>`;
+}
+
 function renderCard(item, options = {}) {
   const type = options.type || 'generic';
   const cta = options.cta || '';
@@ -816,8 +831,14 @@ function renderCard(item, options = {}) {
     type === 'event' && item.date ? `<span class="badge event-date-badge">${safe(item.date)}</span>` : '',
     type !== 'supplier' && type !== 'venue' && type !== 'event' && item.specialty ? `<span class="badge gold">${safe(item.specialty)}</span>` : ''
   ].filter(Boolean).join('') : '';
-  const fallbackMeta = (item.price || item.phone || item.booking)
-    ? `<div class="meta">${item.price ? `<span>${safe(dsPrice(item.price))}</span>` : ''}${item.phone ? `<span>${safe(item.phone)}</span>` : ''}${item.booking ? `<span>${safe(item.booking)}</span>` : ''}</div>`
+  const isProductCard = type !== 'supplier' && type !== 'venue' && type !== 'event';
+  // A price buried in the meta line reads as a footnote. Product cards show it
+  // under the title, at display size, with the category beside it.
+  const priceBlock = (isProductCard && item.price)
+    ? `<div class="card-price-row"><span class="card-price">${safe(dsPrice(item.price))}</span>${item.type ? `<span class="card-price-tag">${safe(item.type)}</span>` : ''}</div>`
+    : '';
+  const fallbackMeta = ((item.price && !isProductCard) || item.phone || item.booking)
+    ? `<div class="meta">${item.price && !isProductCard ? `<span>${safe(dsPrice(item.price))}</span>` : ''}${item.phone ? `<span>${safe(item.phone)}</span>` : ''}${item.booking ? `<span>${safe(item.booking)}</span>` : ''}</div>`
     : '';
   // Venue cards no longer show a star rating: the number was decorative (it is
   // not a live aggregate) and it competed with the venue type for attention.
@@ -842,7 +863,8 @@ function renderCard(item, options = {}) {
         ${overline ? `<div class="card-kicker">${safe(overline)}</div>` : ''}
         ${type === 'generic' ? `<div class="meta">${item.area ? `<span>${safe(item.area)}</span>` : ''}${item.cuisine ? `<span>${safe(item.cuisine)}</span>` : ''}${item.rating ? `<span>★ ${safe(item.rating)}</span>` : ''}</div>` : ''}
         <h3>${safe(item.name)}</h3>
-        ${showDescription && item.description ? `<p class="${type === 'supplier' ? 'muted supplier-card-copy' : type === 'venue' ? 'muted venue-card-copy' : type === 'event' ? 'muted event-card-copy' : 'muted'}">${safe(item.description)}</p>` : ''}
+        ${priceBlock}
+        ${showDescription && item.description ? `<p class="${type === 'supplier' ? 'muted supplier-card-copy' : type === 'venue' ? 'muted venue-card-copy' : type === 'event' ? 'muted event-card-copy' : 'muted card-copy'}">${safe(item.description)}</p>` : ''}
         ${detailTags.length ? `<div class="card-tags">${detailTags.map(tag => `<span class="info-pill${type === 'supplier' || type === 'event' ? ' subtle-pill' : ''}">${safe(tag)}</span>`).join('')}</div>` : ''}
         ${inlineMeta}
       </div>
@@ -2104,8 +2126,13 @@ async function renderSupplierProfile() {
     ? profile.selling_points
     : (Array.isArray(profile.sellingPoints) ? profile.sellingPoints : []);
 
+  // One or two bottles in a three-up grid leaves two dead columns. Small
+  // catalogues get full-width rows instead, which also gives the price and
+  // description room to be read.
   const catalogueHTML = catalogue.length
-    ? `<div class="grid grid-3">${catalogue.map(item => renderCard({name:item.name, area, price:dsPrice(item.price), image:item.image || siteImages.shop, type:item.type || specialty, description:item.description || ''}, {type:'drink', href:`product.html?name=${slugify(item.name)}`, cta:`<a class="btn btn-primary btn-small" href="product.html?name=${slugify(item.name)}">View</a>`})).join('')}</div>`
+    ? (catalogue.length <= 3
+        ? `<div class="catalogue-list">${catalogue.map(item => renderCatalogueRow(item)).join('')}</div>`
+        : `<div class="grid grid-3">${catalogue.map(item => renderCard({name:item.name, area, price:item.price, image:item.image || siteImages.shop, type:item.type || specialty, description:item.description || ''}, {type:'drink', href:`product.html?name=${slugify(item.name)}`, cta:`<a class="btn btn-primary btn-small" href="product.html?name=${slugify(item.name)}">View</a>`})).join('')}</div>`)
     : '<div class="empty-state"><h3>No products listed yet.</h3><p class="muted">This supplier\'s catalogue is being added.</p></div>';
 
   const eventsHTML = supplierEvents.length

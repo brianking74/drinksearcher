@@ -1976,3 +1976,30 @@ hr.sep { border: 0; height: 1px; background: rgba(255,255,255,.06); margin: 18px
    section headings stop clear of the fixed site header. */
 .anchor-nav { position: static; top: auto; z-index: auto; }
 .profile-page section[id], #app section[id] { scroll-margin-top: 96px; }
+
+/* --- Product price + catalogue rows ------------------------------------- */
+/* A price set as body text reads as a footnote. On product cards it is the
+   headline under the title, in the display serif, with the category beside it. */
+.card-price-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.card-price { font-family: 'Instrument Serif', Georgia, serif; font-size: 2rem; line-height: 1; color: var(--gold); letter-spacing: -.01em; }
+.card-price-tag { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.card-copy { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Small catalogues are laid out as rows: one bottle per line, image left. */
+.catalogue-list { display: grid; gap: 14px; }
+.catalogue-row {
+  display: grid; grid-template-columns: 190px 1fr; gap: 22px; align-items: start;
+  padding: 18px; border: 1px solid rgba(255,255,255,.06); border-radius: 20px;
+  background: linear-gradient(180deg, rgba(24,24,29,.92), rgba(14,14,18,.97));
+}
+.catalogue-row-media { display: block; aspect-ratio: 1/1; background: #0a0d14; border-radius: 14px; overflow: hidden; }
+.catalogue-row-media img { width: 100%; height: 100%; object-fit: contain; }
+.catalogue-row-body { display: grid; gap: 10px; align-content: start; }
+.catalogue-row h3 { margin: 0; font-size: 1.4rem; line-height: 1.2; }
+.catalogue-row h3 a { color: inherit; text-decoration: none; }
+.catalogue-row h3 a:hover { color: var(--gold); }
+@media (max-width: 720px) {
+  .catalogue-row { grid-template-columns: 1fr; gap: 14px; }
+  .catalogue-row-media { aspect-ratio: 16/9; }
+  .card-price { font-size: 1.75rem; }
+}
