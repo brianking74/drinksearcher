@@ -1970,3 +1970,9 @@ hr.sep { border: 0; height: 1px; background: rgba(255,255,255,.06); margin: 18px
 .ds-consent-inner a{color:#dcc69a}
 .ds-consent-actions{display:flex;gap:8px;flex:none}
 @media (max-width:560px){.ds-consent-actions{width:100%}.ds-consent-actions .btn{flex:1}}
+
+/* Price formatter guarantee: supplier-entered prices always render as HK$ */
+/* Anchor bar no longer overlays content: it scrolls away with the page and
+   section headings stop clear of the fixed site header. */
+.anchor-nav { position: static; top: auto; z-index: auto; }
+.profile-page section[id], #app section[id] { scroll-margin-top: 96px; }

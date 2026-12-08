@@ -770,6 +770,18 @@ function syncSaveButtons() {
   });
 }
 
+// Supplier-entered prices are free text. A row typed as "880" or "880.00" must
+// still read as money on the site, so normalise anything that is not already
+// currency-formatted. Never touches "Free", "Enquire" or an existing HK$ value.
+function dsPrice(value) {
+  const raw = String(value == null ? '' : value).trim();
+  if (!raw) return '';
+  if (/^(hk\$|hkd|us\$|\$|€|£|¥)/i.test(raw)) return raw;
+  if (/\b(free|enquir|poa|tbc|on request)\b/i.test(raw)) return raw;
+  const num = raw.replace(/[^0-9.,]/g, '');
+  return num ? 'HK$' + num : raw;
+}
+
 function renderCard(item, options = {}) {
   const type = options.type || 'generic';
   const cta = options.cta || '';
@@ -805,7 +817,7 @@ function renderCard(item, options = {}) {
     type !== 'supplier' && type !== 'venue' && type !== 'event' && item.specialty ? `<span class="badge gold">${safe(item.specialty)}</span>` : ''
   ].filter(Boolean).join('') : '';
   const fallbackMeta = (item.price || item.phone || item.booking)
-    ? `<div class="meta">${item.price ? `<span>${safe(item.price)}</span>` : ''}${item.phone ? `<span>${safe(item.phone)}</span>` : ''}${item.booking ? `<span>${safe(item.booking)}</span>` : ''}</div>`
+    ? `<div class="meta">${item.price ? `<span>${safe(dsPrice(item.price))}</span>` : ''}${item.phone ? `<span>${safe(item.phone)}</span>` : ''}${item.booking ? `<span>${safe(item.booking)}</span>` : ''}</div>`
     : '';
   // Venue cards no longer show a star rating: the number was decorative (it is
   // not a live aggregate) and it competed with the venue type for attention.
@@ -1851,6 +1863,8 @@ function renderLeadCapturePage() {
       email,
       source,
       businessType: form.get('businessType') || '',
+      phone: form.get('phone') || '',
+      website: form.get('website') || '',
       claimedSlug: claimSlug || ''
     };
     let lead = null;
@@ -1868,9 +1882,12 @@ function renderLeadCapturePage() {
     try {
       const cu = await dsAuth.getCurrentUser();
       if (cu && cu.id) {
-        await sb.from('profiles').update({
-          business_name: businessName
-        }).eq('id', cu.id);
+        const profilePatch = { business_name: businessName };
+        const phoneVal = String(form.get('phone') || '').trim();
+        const websiteVal = String(form.get('website') || '').trim();
+        if (phoneVal) profilePatch.phone = phoneVal;
+        if (websiteVal) profilePatch.website = websiteVal;
+        await sb.from('profiles').update(profilePatch).eq('id', cu.id);
       }
     } catch (e) { console.warn('Profile persist after lead failed (non-critical):', e && e.message); }
     leadNotice.innerHTML = `<div class="notice">Account created! Your enquiry for <strong>${businessName}</strong> has been received. Redirecting to your dashboard…</div>`;
@@ -2088,7 +2105,7 @@ async function renderSupplierProfile() {
     : (Array.isArray(profile.sellingPoints) ? profile.sellingPoints : []);
 
   const catalogueHTML = catalogue.length
-    ? `<div class="grid grid-3">${catalogue.map(item => renderCard({name:item.name, area, price:item.price, image:item.image || siteImages.shop, type:item.type || specialty, description:item.description || ''}, {type:'drink', href:`product.html?name=${slugify(item.name)}`, cta:`<a class="btn btn-primary btn-small" href="product.html?name=${slugify(item.name)}">View</a>`})).join('')}</div>`
+    ? `<div class="grid grid-3">${catalogue.map(item => renderCard({name:item.name, area, price:dsPrice(item.price), image:item.image || siteImages.shop, type:item.type || specialty, description:item.description || ''}, {type:'drink', href:`product.html?name=${slugify(item.name)}`, cta:`<a class="btn btn-primary btn-small" href="product.html?name=${slugify(item.name)}">View</a>`})).join('')}</div>`
     : '<div class="empty-state"><h3>No products listed yet.</h3><p class="muted">This supplier\'s catalogue is being added.</p></div>';
 
   const eventsHTML = supplierEvents.length
@@ -3424,7 +3441,7 @@ async function renderBusinessDashboardPage() {
                 <label class="dashboard-field full"><span>Product name</span><input class="input" name="name" maxlength="160" placeholder="e.g. Château La Tour de Mons Margaux 2022" /></label>
                 <label class="dashboard-field full"><span>Description</span><textarea class="input" name="description" id="manual-description" rows="4" placeholder="A sentence or two on what makes this bottle worth buying…"></textarea><span class="small-note" id="manual-desc-count">0 / 100 words</span></label>
                 <label class="dashboard-field"><span>Category</span><select class="select" name="type"><option value="">Select…</option>${['Red Wine','White Wine','Rosé Wine','Champagne','Sparkling','Fortified Wine','Whisky','Tequila','Mezcal','Sake','Gin','Vodka','Rum','Cognac','Brandy','Liqueurs','Soju','Beer','Cider','Non-Alcoholic'].map(t=>`<option>${t}</option>`).join('')}</select></label>
-                <label class="dashboard-field"><span>Country</span><select class="select" name="origin"><option value="">Select…</option>${['France','Italy','Spain','Portugal','Germany','Austria','Australia','New Zealand','USA','Chile','Argentina','South Africa','Scotland','Ireland','England','Japan','Korea','China','Taiwan','Mexico','Caribbean','Denmark','Other'].map(t=>`<option>${t}</option>`).join('')}</select></label>
+                <label class="dashboard-field"><span>Country</span><select class="select" name="origin"><option value="">Select…</option>${['Hong Kong','France','Italy','Spain','Portugal','Germany','Austria','Australia','New Zealand','USA','Chile','Argentina','South Africa','Scotland','Ireland','England','Japan','Korea','China','Taiwan','Mexico','Caribbean','Denmark','Other'].map(t=>`<option>${t}</option>`).join('')}</select></label>
                 <label class="dashboard-field"><span>Variety</span><select class="select" name="varietal"><option value="">Not applicable</option>${['Cabernet Sauvignon','Merlot','Pinot Noir','Syrah / Shiraz','Cabernet Franc','Petit Verdot','Malbec','Tempranillo','Sangiovese','Nebbiolo','Grenache','Mourvèdre','Zinfandel','Chardonnay','Sauvignon Blanc','Riesling','Pinot Grigio','Chenin Blanc','Sémillon','Viognier','Glera','Albariño','Grüner Veltliner','Other'].map(t=>`<option>${t}</option>`).join('')}</select></label>
                 <label class="dashboard-field"><span>Availability</span><select class="select" name="availability"><option>In stock</option><option>Pre-order</option></select></label>
                 <label class="dashboard-field"><span>Price (HK$)</span><input class="input" name="price" inputmode="decimal" placeholder="480" /></label>
@@ -4996,6 +5013,17 @@ async function renderAdminDashboardPage() {
     <section class="section-tight">
       <div class="container">
         <div class="panel">
+          <span class="eyebrow">Queue</span>
+          <h2 style="margin:14px 0;">Supplier listings waiting for approval</h2>
+          <p class="muted" style="margin-bottom:16px;">A supplier who signs up and saves a profile is not visible in the public directory until you publish them here. Their own dashboard still shows the listing while it is pending.</p>
+          <div id="admin-pending-suppliers"><div class="notice">Loading…</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="panel">
           <span class="eyebrow">Supplier submissions</span>
           <h2 style="margin:14px 0;">What each supplier has actually sent</h2>
           <p class="muted" style="margin-bottom:16px;">Every inventory row grouped by supplier with its moderation state. If a supplier's dashboard shows more items than this table, those extra rows never reached the database — they are sitting in that supplier's browser and the dashboard now shows them under “Not saved yet”.</p>
@@ -5146,6 +5174,7 @@ async function renderAdminDashboardPage() {
   // Load pending inventory, pending events, leads, and product manager
   loadPendingItems();
   loadAdminSupplierSubmissions();
+  loadAdminPendingSuppliers();
   loadPendingEvents();
   loadAdminLeads();
   loadProductManager();
@@ -5209,6 +5238,46 @@ async function loadAdminForum() {
     });
   } catch (err) {
     holder.innerHTML = '<div class="notice">Could not load the moderation queue.</div>';
+  }
+}
+
+async function loadAdminPendingSuppliers() {
+  const holder = document.getElementById('admin-pending-suppliers');
+  if (!holder) return;
+  try {
+    const { data, error } = await sb.from('suppliers')
+      .select('id,name,slug,area,website,phone,image,status,created_at')
+      .in('status', ['pending', 'rejected'])
+      .order('created_at', { ascending: false });
+    if (error) { holder.innerHTML = '<div class="notice">Could not load the queue: ' + safe(error.message) + '</div>'; return; }
+    if (!data || !data.length) { holder.innerHTML = '<div class="notice">Nothing waiting. New supplier sign-ups appear here before they go live.</div>'; return; }
+    holder.innerHTML = data.map(r => {
+      const when = r.created_at ? new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—';
+      const badge = r.status === 'pending' ? '<span class="status-badge status-pending">Pending</span>' : '<span class="status-badge">Rejected</span>';
+      return `<div class="admin-table-row" style="grid-template-columns:2fr 1fr 1.4fr 120px 190px;align-items:center;">
+        <div><strong>${safe(r.name)}</strong><div class="muted" style="font-size:.78rem;">${safe(r.area || 'No area')} · ${when}</div></div>
+        <div>${safe(r.phone || '—')}</div>
+        <div class="muted" style="overflow:hidden;text-overflow:ellipsis;">${r.website ? `<a href="${safe(r.website)}" target="_blank" rel="noreferrer">${safe(r.website.replace(/^https?:\/\//, ''))}</a>` : '—'}</div>
+        <div>${badge}</div>
+        <div style="display:flex;gap:8px;">
+          <a class="btn btn-ghost btn-small" href="supplier-template.html?slug=${safe(r.slug)}" target="_blank" rel="noreferrer">Preview</a>
+          <button class="btn btn-primary btn-small" type="button" data-supplier-status="published" data-supplier-id="${safe(r.id)}">Publish</button>
+          ${r.status === 'pending' ? `<button class="btn btn-ghost btn-small" type="button" data-supplier-status="rejected" data-supplier-id="${safe(r.id)}">Reject</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    holder.querySelectorAll('[data-supplier-status]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-supplier-id');
+        const status = btn.getAttribute('data-supplier-status');
+        btn.disabled = true;
+        const { error: upErr } = await sb.from('suppliers').update({ status }).eq('id', id);
+        if (upErr) { btn.disabled = false; holder.insertAdjacentHTML('afterbegin', '<div class="notice" style="background:rgba(255,46,126,.08);border-color:rgba(255,46,126,.18);color:#ffd0e2;">' + safe(upErr.message) + '</div>'); return; }
+        loadAdminPendingSuppliers();
+      });
+    });
+  } catch (e) {
+    holder.innerHTML = '<div class="notice">Could not load the queue: ' + safe(e.message) + '</div>';
   }
 }
 
