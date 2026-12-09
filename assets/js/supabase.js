@@ -825,3 +825,28 @@ async function forumPendingItems() {
   ]);
   return { threads: threads || [], replies: replies || [] };
 }
+
+// --- Page-level read cache -----------------------------------------------
+// Several renderers ask for the same catalogue on one page load: the home page
+// fetches drinks + suppliers for its counters, then premium.js patches the hero
+// and fetches them again, and fetchDrinks itself also pulls the supplier index.
+// That was four plus three REST calls before the first cards appeared. Cache
+// each read for a few seconds so duplicate calls share one request.
+// Short TTL on purpose: the dashboard writes then re-renders, and it must not
+// show a stale catalogue afterwards.
+const __dsReads = new Map();
+const __DS_READ_TTL = 5000;
+function __dsMemo(key, fn) {
+  const hit = __dsReads.get(key);
+  if (hit && (Date.now() - hit.at) < __DS_READ_TTL) return hit.promise;
+  const promise = fn().catch(err => { __dsReads.delete(key); throw err; });
+  __dsReads.set(key, { at: Date.now(), promise });
+  return promise;
+}
+const __dsFetchDrinks = fetchDrinks;
+const __dsFetchSuppliers = fetchSuppliers;
+const __dsFetchVenues = fetchVenues;
+fetchDrinks = function (filters) { return __dsMemo('drinks', () => __dsFetchDrinks(filters)); };
+fetchSuppliers = function () { return __dsMemo('suppliers', () => __dsFetchSuppliers()); };
+fetchVenues = function () { return __dsMemo('venues', () => __dsFetchVenues()); };
+window.dsInvalidateReads = function () { __dsReads.clear(); };
