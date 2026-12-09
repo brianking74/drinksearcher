@@ -3,4 +3,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=130"><link rel="stylesheet" href="assets/css/premium.css?v=41"><link rel="icon" type="image/png" href="assets/brand/favicon.png"><script src="assets/js/gtag-init.js?v=4"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-RCLN7EP0NZ"></script></head><body data-page="forum"><main id="app" class="page"></main><script src="assets/js/data.js?v=113"></script><script src="assets/vendor/supabase.min.js?v=1"></script><script src="assets/js/supabase.js?v=151"></script><script src="assets/js/premium.js?v=158"></script><script src="assets/js/analytics.js?v=3"></script><script src="assets/js/features.js?v=2"></script><script src="assets/js/ds-analytics.js?v=5"></script><script src="assets/js/app.js?v=259"></script></body></html>
+<link rel="stylesheet" href="assets/css/styles.css?v=130"><link rel="stylesheet" href="assets/css/premium.css?v=41"><link rel="icon" type="image/png" href="assets/brand/favicon.png"><script src="assets/js/gtag-init.js?v=4"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-RCLN7EP0NZ"></script></head><body data-page="forum"><main id="app" class="page" data-prerendered="1"><section class="section" style="padding-top:56px">
+      <div class="container" style="max-width:900px">
+        <div class="section-head" style="align-items:flex-end">
+          <div><span class="eyebrow">Community</span><h1>Forum</h1><p class="muted">Questions from the community, answered by suppliers and searchers.</p></div>
+          <a class="btn btn-ghost" href="signin.html">Sign in to post</a>
+        </div>
+
+        <form id="forum-new-thread" class="panel forum-composer" style="display:none">
+          <div class="forum-composer-row">
+            <input class="input" id="forum-title" maxlength="160" placeholder="Ask a question (e.g. Who stocks Suntory Hakushu 12 in Hong Kong?)">
+            <select class="select" id="forum-category">
+              <option value="whisky">Whisky</option><option value="wine">Wine</option><option value="champagne">Champagne</option><option value="sake">Sake</option><option value="beer">Beer</option><option value="general" selected="">Other</option>
+            </select>
+          </div>
+          <textarea class="input" id="forum-body" rows="4" maxlength="4000" placeholder="Details — what are you looking for, any budget or delivery constraints?"></textarea>
+          <div class="forum-composer-foot">
+            <button class="btn btn-primary" type="submit">Post question</button>
+            <span id="forum-post-notice" class="muted"></span>
+          </div>
+        </form>
+
+        <div class="forum-tabs"><a class="forum-tab is-on" href="forum.html?category=all">All</a><a class="forum-tab" href="forum.html?category=whisky">Whisky</a><a class="forum-tab" href="forum.html?category=wine">Wine</a><a class="forum-tab" href="forum.html?category=champagne">Champagne</a><a class="forum-tab" href="forum.html?category=sake">Sake</a><a class="forum-tab" href="forum.html?category=beer">Beer</a><a class="forum-tab" href="forum.html?category=general">Other</a></div>
+
+        <div class="forum-table">
+          <div class="forum-thead"><div>Topic</div><div>Replies</div><div>Last activity</div></div>
+          <div class="forum-empty-row">No questions yet — be the first to ask.</div>
+        </div>
+      </div>
+    </section></main><script src="assets/js/data.js?v=113"></script><script src="assets/vendor/supabase.min.js?v=1"></script><script src="assets/js/supabase.js?v=151"></script><script src="assets/js/premium.js?v=158"></script><script src="assets/js/analytics.js?v=3"></script><script src="assets/js/features.js?v=2"></script><script src="assets/js/ds-analytics.js?v=5"></script><script src="assets/js/app.js?v=259"></script></body></html>
