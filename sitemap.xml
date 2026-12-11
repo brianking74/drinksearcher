@@ -18,6 +18,7 @@
   <url><loc>https://drinksearcher.net/bottles/400-conejos-mezcal-750ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/818-blanco-tequila-750ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/818-reposado-tequila-750ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/aix-rose-750ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/amadio-black-label-shiraz-2022</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/amadio-devil-s-ridge-block-1-adelaide-hills-pinot-noir-2024</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/amadio-single-vineyard-adelaide-hills-sauvignon-blanc-2025</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -42,8 +43,19 @@
   <url><loc>https://drinksearcher.net/bottles/champagne-billecart-salmon-le-reserve-extra-brut-nv</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/champagne-billecart-salmon-le-rose-extra-brut-nv</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/champagne-billecart-salmon-louis-salmon-blanc-de-blancs-grand-cru-extra-brut-2012</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/chateau-bel-air-perponcher-premier-vin-bordeaux-blanc-2014</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/chateau-de-lyde-bordeaux-blanc-2015</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/chateau-dubory-cuvee-la-moussante-bordeaux-superieur-2013</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/chateau-haut-bourcier-cuvee-romy-bordeaux-rouge-2012</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/chateau-la-croix-st-andre-lalande-de-pomerol-2001</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/chateau-la-negly-rose-la-natice-2020</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/chateau-la-tour-de-mons-margaux-2022</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/chateau-les-aubastons-cotes-de-bourg-2017</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/chateau-lion-beaulieu-reserve-bordeaux-2013</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/chateau-pontet-saint-brice-saint-emilion-grand-cru-2020</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/chateau-saintongey-bordeaux-rouge-2004</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/chateau-tertre-de-viaud-cotes-de-bourg-2012</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/chateau-tertre-de-viaud-cotes-de-bourg-2014</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/cincoro-anejo-tequila</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/cincoro-blanco-tequila</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/cincoro-collection</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -61,6 +73,7 @@
   <url><loc>https://drinksearcher.net/bottles/delamotte-brut-n-v</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/don-julio-reposado-750ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/estrella-damm-330ml-x-24-bottles</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/famiglia-cielo-dal-1908-blu-collection-sparkling-cuvee-blanc-de-blancs-nv</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/fernet-branca-bitter-700ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/fever-tree-ginger-ale-24-bottles-x-200ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/fever-tree-light-sicilian-lemonade-24-bottles-x-200ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -96,11 +109,14 @@
   <url><loc>https://drinksearcher.net/bottles/perrier-sparkling-mineral-water-bottle-24-x-330ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/perrier-sparkling-mineral-water-glass-bottle-750ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/poggio-stella-vino-nobile-di-montepulciano-2016</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/pommery-brut-rose-royal-750ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/pommery-brut-royal-750ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/racine-cotes-du-rhone-2018</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/salon-le-mesnil-2015-750ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/santos-da-casa-douro-tinto-2016</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/scapegrace-fortuna-vi-700ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/sidewood-adelaide-hills-chardonnay-2023</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://drinksearcher.net/bottles/stauning-host-double-malt-whisky-700ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/stauning-rye-whisky-700ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/the-glendronach-original-aged-12-years-700ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://drinksearcher.net/bottles/the-kraken-black-spiced-rum-700ml</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>

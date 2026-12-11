@@ -110,6 +110,7 @@ async function fetchDrinks(filters = {}) {
       });
       let rows = Array.from(byName.values()).map(r => ({
         name: r.name,
+        slug: r.slug || slugify(r.name),
         supplier: r.supplier_name || '',
         supplierSlug: slugify(r.supplier_name || ''),
         area: areaByName.get(r.supplier_name) || '',
