@@ -289,6 +289,13 @@ function currentPagePath() {
   return `${file}${window.location.search || ''}`;
 }
 
+// Bottles now live at /bottles/<slug>, a real static page per bottle. Old
+// /product?name=<slug> links stay valid, so resolution accepts either.
+function bottleSlugFromPath() {
+  const match = window.location.pathname.match(/\/bottles\/([^/]+)\/?$/);
+  return match ? decodeURIComponent(match[1]) : '';
+}
+
 async function consumePendingSave() {
   const pending = storage.getPendingSave();
   if (!pending || !storage.getCurrentUser()) return;
@@ -784,7 +791,7 @@ function dsPrice(value) {
 
 // Wide one-per-row product layout, used when a supplier has few bottles.
 function renderCatalogueRow(item) {
-  const href = `product.html?name=${slugify(item.name)}`;
+  const href = `/bottles/${item.slug || slugify(item.name)}`;
   const img = dsImage(item.image, 'bottle') || 'assets/images/bottle-placeholder.svg';
   return `<article class="catalogue-row">
     <a class="catalogue-row-media" href="${href}" aria-label="${safe(item.name)}"><img src="${safe(img)}" alt="${safe(item.name)}" onerror="this.src='assets/images/bottle-placeholder.svg'" /></a>
@@ -946,7 +953,7 @@ async function renderHomepage() {
     <section class="section homepage-bottles-section">
       <div class="container">
         <div class="section-head carousel-head"><div><span class="eyebrow">Popular in Hong Kong</span><h2>Featured bottles available now.</h2><p class="lead" style="margin-top:14px;">The bottles Hong Kong drinkers are searching for, available now from trusted local suppliers.</p></div><div class="carousel-controls"><button class="carousel-arrow" type="button" data-carousel-target="featured-bottles" data-dir="-1" aria-label="Scroll bottles left">←</button><button class="carousel-arrow" type="button" data-carousel-target="featured-bottles" data-dir="1" aria-label="Scroll bottles right">→</button><a class="btn btn-ghost" href="/drinks">See all drinks</a></div></div>
-        <div class="carousel-shell"><div class="carousel-track bottles-carousel" id="featured-bottles">${featuredDrinks.map(d => renderCard({...d}, {type:'drink', portrait:true, showBadge:false, showDescription:false, href:`product.html?name=${slugify(d.name)}`, className:'homepage-bottle-card', cta:`${ctaLink('View', `product.html?name=${slugify(d.name)}`, 'btn btn-primary btn-small', 'View details')}${d.buy ? ` <a class="btn btn-ghost btn-small" href="${d.buy}" target="_blank" rel="noreferrer">Buy →</a>` : ''}`})).join('')}</div></div>
+        <div class="carousel-shell"><div class="carousel-track bottles-carousel" id="featured-bottles">${featuredDrinks.map(d => renderCard({...d}, {type:'drink', portrait:true, showBadge:false, showDescription:false, href:`/bottles/${d.slug || slugify(d.name)}`, className:'homepage-bottle-card', cta:`${ctaLink('View', `/bottles/${d.slug || slugify(d.name)}`, 'btn btn-primary btn-small', 'View details')}${d.buy ? ` <a class="btn btn-ghost btn-small" href="${d.buy}" target="_blank" rel="noreferrer">Buy →</a>` : ''}`})).join('')}</div></div>
       </div>
     </section>` : '';
 
@@ -1205,7 +1212,7 @@ async function renderDrinksPage() {
   }
   app.innerHTML = `
     <section class="hero" style="min-height:56vh;"><div class="hero-media" style="background-image:url('${siteImages.event}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">Drinks</span><h1>Bottles actually available in Hong Kong.</h1><p class="lead">From cellar icons to sake, Champagne, beer, spirits, and no-alcohol discoveries — all routed to local suppliers.</p></div><div class="search-shell"><div class="search-tabs"><span class="search-tab active">Search results</span></div><div class="notice">Showing <strong>${filteredDrinks.length}</strong> drinks${query ? ` for “${query}”` : ''}${area ? ` in ${area}` : ''}.</div><div class="panel" style="padding:18px; background:transparent; border:none; box-shadow:none;"><div class="muted" style="display:grid; gap:10px;"><span>Direct links to local supplier stores</span><span>HK pricing and neighbourhood context</span><span>A mix of discovery bottles and everyday favourites</span></div></div></div></div></section>
-    <section class="section"><div class="container"><div class="section-head"><div><span class="eyebrow">Featured bottles</span><h2>Popular drinks from Hong Kong suppliers.</h2></div></div>${filteredDrinks.length ? `<div class="grid grid-4">${filteredDrinks.map(d => renderCard({...d}, {type:'drink', portrait:true, showBadge:false, showDescription:false, href:`product.html?name=${slugify(d.name)}`, cta:d.tier==='enhanced' ? `${ctaLink('View', `product.html?name=${slugify(d.name)}`, 'btn btn-primary btn-small', 'View')}${d.buy ? ` <a class="btn btn-ghost btn-small" href="${d.buy}" target="_blank" rel="noreferrer">Buy →</a>` : ''}` : ctaLink('View', `product.html?name=${slugify(d.name)}`, 'btn btn-ghost btn-small')})).join('')}</div>` : (allDrinks.length ? '<div class="empty-state">No drinks match that search yet. Try a broader bottle name, category, or area.</div>' : '<div class="empty-state">No drinks listed yet. Local suppliers are adding their stock — check back soon.</div>')}</div></section>`;
+    <section class="section"><div class="container"><div class="section-head"><div><span class="eyebrow">Featured bottles</span><h2>Popular drinks from Hong Kong suppliers.</h2></div></div>${filteredDrinks.length ? `<div class="grid grid-4">${filteredDrinks.map(d => renderCard({...d}, {type:'drink', portrait:true, showBadge:false, showDescription:false, href:`/bottles/${d.slug || slugify(d.name)}`, cta:d.tier==='enhanced' ? `${ctaLink('View', `/bottles/${d.slug || slugify(d.name)}`, 'btn btn-primary btn-small', 'View')}${d.buy ? ` <a class="btn btn-ghost btn-small" href="${d.buy}" target="_blank" rel="noreferrer">Buy →</a>` : ''}` : ctaLink('View', `/bottles/${d.slug || slugify(d.name)}`, 'btn btn-ghost btn-small')})).join('')}</div>` : (allDrinks.length ? '<div class="empty-state">No drinks match that search yet. Try a broader bottle name, category, or area.</div>' : '<div class="empty-state">No drinks listed yet. Local suppliers are adding their stock — check back soon.</div>')}</div></section>`;
   bindSaveButtons(app);
 }
 
@@ -1236,7 +1243,7 @@ function formatDate(iso) {
 
 async function renderBottleDetail() {
   const app = $('#app');
-  const name = queryParam('name') || '';
+  const name = queryParam('name') || bottleSlugFromPath() || '';
   if (!name) {
     app.innerHTML = `<div class="empty-state">No bottle specified. <a href="/drinks">Browse drinks →</a></div>`;
     return;
@@ -1252,6 +1259,15 @@ async function renderBottleDetail() {
   // A row we know returns 404 must not appear as a live offer — that is the
   // whole point of the health columns.
   const liveRows = rows.filter(r => r.check_status !== 'dead');
+
+  // Old /product?name=<slug> URLs are still reachable, but the bottle's real
+  // page is now /bottles/<slug>. Point the canonical there so the two do not
+  // compete and the query-string version retires from the index.
+  const canonicalSlug = bottleSlugFromPath() || (rows[0] && rows[0].slug) || '';
+  if (canonicalSlug) {
+    const canonicalLink = document.head.querySelector('link[rel="canonical"]');
+    if (canonicalLink) canonicalLink.setAttribute('href', `https://drinksearcher.net/bottles/${canonicalSlug}`);
+  }
   const supplierRows = liveRows
     .filter(r => (r.supplier_name || '').trim() || (r.buy_url || '').trim() || (r.price || '').trim())
     .sort((a, b) => {
@@ -2132,7 +2148,7 @@ async function renderSupplierProfile() {
   const catalogueHTML = catalogue.length
     ? (catalogue.length <= 3
         ? `<div class="catalogue-list">${catalogue.map(item => renderCatalogueRow(item)).join('')}</div>`
-        : `<div class="grid grid-3">${catalogue.map(item => renderCard({name:item.name, area, price:item.price, image:item.image || siteImages.shop, type:item.type || specialty, description:item.description || ''}, {type:'drink', href:`product.html?name=${slugify(item.name)}`, cta:`<a class="btn btn-primary btn-small" href="/product?name=${slugify(item.name)}">View</a>`})).join('')}</div>`)
+        : `<div class="grid grid-3">${catalogue.map(item => renderCard({name:item.name, area, price:item.price, image:item.image || siteImages.shop, type:item.type || specialty, description:item.description || ''}, {type:'drink', href:`/bottles/${item.slug || slugify(item.name)}`, cta:`<a class="btn btn-primary btn-small" href="//bottles/${item.slug || slugify(item.name)}">View</a>`})).join('')}</div>`)
     : '<div class="empty-state"><h3>No products listed yet.</h3><p class="muted">This supplier\'s catalogue is being added.</p></div>';
 
   const eventsHTML = supplierEvents.length
