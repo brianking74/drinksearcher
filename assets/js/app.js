@@ -2151,7 +2151,7 @@ async function renderSupplierProfile() {
   const catalogueHTML = catalogue.length
     ? (catalogue.length <= 3
         ? `<div class="catalogue-list">${catalogue.map(item => renderCatalogueRow(item)).join('')}</div>`
-        : `<div class="grid grid-3">${catalogue.map(item => renderCard({name:item.name, area, price:item.price, image:item.image || siteImages.shop, type:item.type || specialty, description:item.description || ''}, {type:'drink', href:`/bottles/${item.slug || slugify(item.name)}`, cta:`<a class="btn btn-primary btn-small" href="//bottles/${item.slug || slugify(item.name)}">View</a>`})).join('')}</div>`)
+        : `<div class="grid grid-3">${catalogue.map(item => renderCard({name:item.name, area, price:item.price, image:item.image || siteImages.shop, type:item.type || specialty, description:item.description || ''}, {type:'drink', href:`/bottles/${item.slug || slugify(item.name)}`, cta:`<a class="btn btn-primary btn-small" href="/bottles/${item.slug || slugify(item.name)}">View</a>`})).join('')}</div>`)
     : '<div class="empty-state"><h3>No products listed yet.</h3><p class="muted">This supplier\'s catalogue is being added.</p></div>';
 
   const eventsHTML = supplierEvents.length
