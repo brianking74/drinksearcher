@@ -195,10 +195,13 @@ async function main() {
   }
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, bottles.length) }, worker))
 
-  // Drop pages for bottles that left the catalogue.
-  const keep = new Set(bottles.map(b => `${b.slug}.html`))
-  for (const file of await readdir(OUT)) {
-    if (file.endsWith('.html') && !keep.has(file)) await unlink(path.join(OUT, file))
+  // Drop pages for bottles that left the catalogue. Only safe on a full run -
+  // a --limit run would delete every page it did not touch.
+  if (LIMIT === Infinity) {
+    const keep = new Set(bottles.map(b => `${b.slug}.html`))
+    for (const file of await readdir(OUT)) {
+      if (file.endsWith('.html') && !keep.has(file)) await unlink(path.join(OUT, file))
+    }
   }
 
   await rewriteSitemap(bottles.filter(b => !results.failed.some(f => f.startsWith(b.slug + ':'))))

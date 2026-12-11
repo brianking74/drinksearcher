@@ -445,6 +445,18 @@ async function fetchDrinkByName(name) {
   return live; // Returns ALL live supplier rows for this drink
 }
 
+async function fetchDrinksBySlug(slug) {
+  // The authoritative lookup: every bottle has a slug column (migration 102).
+  // Name-matching below cannot resolve accented bottles (Château, Rosé), so the
+  // slug is tried first and the name heuristics are only a fallback.
+  const clean = decodeURIComponent(String(slug || '')).trim().toLowerCase();
+  if (!clean) return null;
+  const { data, error } = await sb.from('drinks').select('*').eq('slug', clean).eq('status', 'approved');
+  if (error || !data || !data.length) return null;
+  const live = data.filter(r => r.check_status !== 'dead');
+  return live.length ? live : null;
+}
+
 async function fetchDrinkByNameSlug(slug) {
   // Decode URL-encoded slug and try exact name match
   const name = decodeURIComponent(String(slug || '')).replace(/-/g, ' ').trim();

@@ -1,0 +1,54 @@
+name: Refresh bottle pages
+
+# Bottle pages are captured from the live catalogue, so they go stale as
+# suppliers change prices. This rebuilds them once a day and commits the result;
+# Vercel deploys on the commit.
+#
+# Prices on the page are refreshed again by app.js on load, so the snapshot only
+# has to be roughly current for search engines - it is not the source of truth
+# for what a shopper sees.
+
+on:
+  schedule:
+    - cron: '30 20 * * *'   # 04:30 HKT
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-bottle-pages
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+
+      - name: Generate bottle pages
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          PRERENDER_ORIGIN: https://drinksearcher.net
+          BOTTLE_CONCURRENCY: '8'
+        run: node scripts/bottle-pages.mjs
+
+      - name: Commit changed pages
+        run: |
+          git config user.name "drinksearcher-bot"
+          git config user.email "hello@drinksearcher.net"
+          git add bottles sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No bottle changes today."
+          else
+            CHANGED=$(git diff --cached --numstat | wc -l | tr -d ' ')
+            git commit -m "Refresh bottle pages from the live catalogue (${CHANGED} files)"
+            git push
+          fi

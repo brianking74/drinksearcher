@@ -1249,7 +1249,10 @@ async function renderBottleDetail() {
     return;
   }
 
-  let rows = (await fetchDrinkByName(decodeURIComponent(name).replace(/-/g, ' ').trim())) || [];
+  // Slug first (exact, handles accents); name-matching only as a fallback for
+  // old /product?name= links.
+  let rows = (await fetchDrinksBySlug(name)) || [];
+  if (!rows.length) rows = (await fetchDrinkByName(decodeURIComponent(name).replace(/-/g, ' ').trim())) || [];
   // If slug-based name with special chars fails, try fuzzy match
   if (!rows.length && name.includes('-')) {
     const fuzzy = await fetchDrinkByNameSlug(name);
