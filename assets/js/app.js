@@ -285,7 +285,7 @@ const storage = {
 };
 
 function currentPagePath() {
-  const file = window.location.pathname.split('/').pop() || 'index.html';
+  const file = window.location.pathname.split('/').pop() || '/';
   return `${file}${window.location.search || ''}`;
 }
 
@@ -299,7 +299,7 @@ async function consumePendingSave() {
   storage.clearPendingSave();
 }
 
-function finishAuthFlow(defaultTarget = 'account.html') {
+function finishAuthFlow(defaultTarget = '/account') {
   const hadPendingSave = !!storage.getPendingSave();
   consumePendingSave();
   const redirect = storage.getPostAuthRedirect();
@@ -607,13 +607,13 @@ function navHTML(active = '', user) {
   // Venues and events are built but not advertised while the site is drinks-first
   // (assets/js/features.js). Flip the flag and both links come back.
   const links = [
-    ['index.html','Home'],
-    ['drinks.html','Drinks'],
-    ['suppliers.html','Suppliers'],
-    dsFeature('venues') ? ['bars-restaurants.html','Bars & Restaurants'] : null,
-    dsFeature('events') ? ['events.html','Events'] : null,
-    ['blog.html','Blog'],
-    ['forum.html','Forum'],
+    ['/','Home'],
+    ['/drinks','Drinks'],
+    ['/suppliers','Suppliers'],
+    dsFeature('venues') ? ['/bars-restaurants','Bars & Restaurants'] : null,
+    dsFeature('events') ? ['/events','Events'] : null,
+    ['/blog','Blog'],
+    ['/forum','Forum'],
     ].filter(Boolean);
   const authActions = user
     ? `<a class="btn btn-ghost btn-small" href="/account">My Account</a>`
@@ -628,7 +628,7 @@ function navHTML(active = '', user) {
         </div>
         <div class="drawer-links">
           ${links.map(([href,label]) => `<a class="${active===label?'active':''}" href="${href}">${label}</a>`).join('')}
-          <a class="nav-mobile-auth" href="${user ? 'account.html' : 'signin.html'}">${user ? 'My Account' : 'Sign In / Create Account'}</a>
+          <a class="nav-mobile-auth" href="${user ? '/account' : '/signin'}">${user ? 'My Account' : 'Sign In / Create Account'}</a>
         </div>
         <a class="btn btn-primary drawer-cta" href="/list-your-business?type=merchant">List your business</a>
       </nav>
@@ -1015,7 +1015,7 @@ async function renderHomepage() {
     ${dsFeature('events') ? `<section class="section">
       <div class="container">
         <div class="section-head"><div><span class="eyebrow">Calendar</span><h2>Upcoming <em>Events</em></h2></div><a class="btn btn-ghost" href="/events">Open events page</a></div>
-        <div class="grid grid-4">${events.map(evt => renderCard({name:evt.name, area:'Hong Kong', venue:evt.venue, date:evt.date, image:evt.image, description:evt.venue, tierLabel:evt.type}, {type:'event', className:'event-card', href:buildSearchHref('events.html', evt.name), cta:ctaLink('View', buildSearchHref('events.html', evt.name), 'btn btn-primary btn-small')})).join('')}</div>
+        <div class="grid grid-4">${events.map(evt => renderCard({name:evt.name, area:'Hong Kong', venue:evt.venue, date:evt.date, image:evt.image, description:evt.venue, tierLabel:evt.type}, {type:'event', className:'event-card', href:buildSearchHref('/events', evt.name), cta:ctaLink('View', buildSearchHref('/events', evt.name), 'btn btn-primary btn-small')})).join('')}</div>
       </div>
     </section>` : ''}
 
@@ -1048,9 +1048,9 @@ async function renderHomepage() {
   const searchLocation = $('#home-search-location', app);
   const runHomepageSearch = () => {
     const pageMap = {
-      drinks: 'drinks.html',
-      events: 'events.html',
-      venues: 'bars-restaurants.html'
+      drinks: '/drinks',
+      events: '/events',
+      venues: '/bars-restaurants'
     };
     const params = new URLSearchParams();
     const q = String(searchInput?.value || '').trim();
@@ -1058,7 +1058,7 @@ async function renderHomepage() {
     if (q) params.set('q', q);
     if (area) params.set('area', area);
     params.set('source', 'home-search');
-    const target = pageMap[searchState.type] || 'drinks.html';
+    const target = pageMap[searchState.type] || '/drinks';
     window.location.href = `${target}${params.toString() ? `?${params.toString()}` : ''}`;
   };
   searchTabs.forEach(tab => tab.addEventListener('click', () => {
@@ -1129,7 +1129,7 @@ async function renderVenueDirectory() {
     const featured = vData.featured.filter(v => filterMatch(v.area, v.cuisine, 'featured', [v.name, v.area, v.cuisine])).slice(0, 20);
     const standard = vData.standard.filter(v => filterMatch(v[1], v[3], 'standard', [v[0], v[1], v[3]]));
     $('#venue-enhanced').innerHTML = enhanced.length ? enhanced.map(v => renderCard({...v, tierLabel:'Enhanced'}, {type:'venue', href:`venue-template.html?slug=${v.slug}`, cta:`${ctaLink('View', `venue-template.html?slug=${v.slug}`, 'btn btn-primary btn-small')}${ctaLink('Book', v.website, 'btn btn-ghost btn-small', 'Book', venueBookingAttrs(v, 'directory'))}`})).join('') : '<div class="empty-state">No enhanced venues match these filters yet.</div>';
-    $('#venue-featured').innerHTML = featured.length ? featured.map(v => renderCard({...v, tierLabel:'Featured'}, {type:'venue', small:true, href:buildSearchHref('bars-restaurants.html', v.name, v.area), cta:ctaLink('View listing', buildSearchHref('bars-restaurants.html', v.name, v.area), 'btn btn-ghost btn-small')})).join('') : '<div class="empty-state">No featured venues match these filters.</div>';
+    $('#venue-featured').innerHTML = featured.length ? featured.map(v => renderCard({...v, tierLabel:'Featured'}, {type:'venue', small:true, href:buildSearchHref('/bars-restaurants', v.name, v.area), cta:ctaLink('View listing', buildSearchHref('/bars-restaurants', v.name, v.area), 'btn btn-ghost btn-small')})).join('') : '<div class="empty-state">No featured venues match these filters.</div>';
     const totalPages = Math.max(1, Math.ceil(standard.length / perPage));
     page = Math.min(page, totalPages);
     const slice = standard.slice((page - 1) * perPage, page * perPage);
@@ -1180,7 +1180,7 @@ async function renderSupplierDirectory() {
     const featured = sData.featured.filter(s => match(s.area, s.specialty, 'featured', [s.name, s.area, s.specialty]));
     const standard = sData.standard.filter(s => match(s[1], s[3], 'standard', [s[0], s[1], s[3]]));
     $('#supplier-enhanced').innerHTML = enhanced.length ? enhanced.map(s => renderCard({...s, tierLabel:'Enhanced'}, {type:'supplier', hideMetaPills:true, href:`supplier-template.html?slug=${s.slug}`, cta:`<a class="btn btn-primary btn-small" href="/supplier-template?slug=${s.slug}">View</a>`})).join('') : '<div class="empty-state">No enhanced suppliers match these filters.</div>';
-    $('#supplier-featured').innerHTML = featured.length ? featured.map(s => renderCard({...s, tierLabel:'Featured'}, {type:'supplier', hideMetaPills:true, small:true, href:hasUsableHref(s.website) ? s.website : buildSearchHref('suppliers.html', s.name, s.area), cta:hasUsableHref(s.website) ? ctaLink('Visit website', s.website, 'btn btn-ghost btn-small') : ctaLink('View listing', buildSearchHref('suppliers.html', s.name, s.area), 'btn btn-ghost btn-small')})).join('') : '<div class="empty-state">No featured suppliers match these filters.</div>';
+    $('#supplier-featured').innerHTML = featured.length ? featured.map(s => renderCard({...s, tierLabel:'Featured'}, {type:'supplier', hideMetaPills:true, small:true, href:hasUsableHref(s.website) ? s.website : buildSearchHref('/suppliers', s.name, s.area), cta:hasUsableHref(s.website) ? ctaLink('Visit website', s.website, 'btn btn-ghost btn-small') : ctaLink('View listing', buildSearchHref('/suppliers', s.name, s.area), 'btn btn-ghost btn-small')})).join('') : '<div class="empty-state">No featured suppliers match these filters.</div>';
     $('#supplier-standard').innerHTML = standard.length ? standard.map(row => `<div class="list-row"><div><strong>${row[0]}</strong></div><div>${row[1]}</div><div>${row[2]}</div><div>${row[3]}</div></div>`).join('') : '<div class="empty-state">No standard suppliers match these filters.</div>';
     const totalMatches = enhanced.length + featured.length + standard.length;
     $('#supplier-results-note').innerHTML = `<div class="notice">Showing <strong>${totalMatches}</strong> matching suppliers${queryInput?.value ? ` for “${queryInput.value}”` : ''}${area.value !== 'all' ? ` in ${area.value}` : ''}.</div>`;
@@ -1498,7 +1498,7 @@ async function renderEventsPage() {
   const area = queryParam('area') || '';
   const allEvents = await fetchEvents();
   const filteredEvents = allEvents.filter(e => matchesSearch([e.name, e.venue, e.type, e.area], query) && (!area || e.area === area));
-  const cards = filteredEvents.length ? `<div class="grid grid-3">${filteredEvents.map(e => renderCard({...e, description:e.venue, tierLabel:e.type}, {type:'event', className:'event-card', href:buildSearchHref('events.html', e.name, e.area), cta:ctaLink('Event details', hasUsableHref(e.url) ? e.url : buildSearchHref('events.html', e.name, e.area), 'btn btn-primary btn-small', 'Details soon', eventClickAttrs(e))})).join('')}</div>` : '<div class="empty-state">No current events match that search yet — try a venue, event type, or a broader area.</div>';
+  const cards = filteredEvents.length ? `<div class="grid grid-3">${filteredEvents.map(e => renderCard({...e, description:e.venue, tierLabel:e.type}, {type:'event', className:'event-card', href:buildSearchHref('/events', e.name, e.area), cta:ctaLink('Event details', hasUsableHref(e.url) ? e.url : buildSearchHref('/events', e.name, e.area), 'btn btn-primary btn-small', 'Details soon', eventClickAttrs(e))})).join('')}</div>` : '<div class="empty-state">No current events match that search yet — try a venue, event type, or a broader area.</div>';
 
   // Analytics: event views. There is no per-event detail page — events render as
   // cards — so a "view" means the listing was displayed. Only DB-backed events
@@ -1789,7 +1789,7 @@ function renderLeadCapturePage() {
     ? `<div class="notice">Signed in as ${user.email}. Your details are prefilled and any submission will appear in your account dashboard.</div>`
     : `<div class="notice">Have an account already? <a class="text-jade" href="/signin">Sign in</a> to prefill your details and track submissions.</div>`;
   app.innerHTML = `
-    <section class="hero" style="min-height:62vh;"><div class="hero-media" style="background-image:url('${requestedType === 'venue' ? siteImages.rooftop : siteImages.shop}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">${requestedType === 'venue' ? 'Claim your venue' : 'List your business'}</span><h1>${requestedType === 'venue' ? 'Claim your venue and start turning visibility into bookings.' : 'List your business and start turning discovery into sales.'}</h1><p class="lead">Tell us about your business and we'll help match you with the right listing, profile, and visibility options.</p><div class="hero-actions"><a class="btn btn-primary" href="/pricing">Back to pricing</a><a class="btn btn-ghost" href="${user ? 'account.html' : 'signin.html'}">${user ? 'My account' : 'Sign in'}</a></div></div><div class="search-shell"><span class="eyebrow">Application form</span>${signedInNote}<div class="notice" style="background:rgba(120,180,140,.09);border-color:rgba(120,180,140,.28);color:#d9ecda;"><strong>Free to start.</strong> A free company profile with up to 25 products, no card required. Every listing is reviewed by our team before it goes live.</div><form id="lead-form" class="form-grid" style="margin-top:14px;"><select class="select full" name="listingType"><option value="merchant" ${requestedType === 'merchant' ? 'selected' : ''}>Supplier / Merchant</option>${dsFeature('venues') ? `<option value="venue" ${requestedType === 'venue' ? 'selected' : ''}>Bar / Restaurant / Venue</option>` : ''}</select><input class="input" name="businessName" placeholder="Business name" required /><input class="input" name="contactName" placeholder="Contact name" value="${user?.name || ''}" required /><input class="input" name="email" type="email" placeholder="Email" value="${user?.email || ''}" required /><input class="input" name="phone" type="tel" placeholder="Phone / WhatsApp (optional)" /><input class="input full" name="website" type="url" placeholder="Website or online shop (optional)" /><select class="select" name="businessType" id="lead-business-type" aria-label="Business type">${businessTypeOptions(requestedType)}</select>${!user ? '<input class="input full" name="password" type="password" placeholder="Create password (required for new accounts)" required />' : ''}<div class="turnstile-mount" style="margin-top:12px;"></div><button class="btn btn-primary full" type="submit">${user ? 'Submit application' : 'Create account and submit'}</button><p class="muted" style="font-size:.76rem;margin:10px 0 0;">By submitting you agree to our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p></form><div id="lead-notice"></div></div></div></section>
+    <section class="hero" style="min-height:62vh;"><div class="hero-media" style="background-image:url('${requestedType === 'venue' ? siteImages.rooftop : siteImages.shop}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">${requestedType === 'venue' ? 'Claim your venue' : 'List your business'}</span><h1>${requestedType === 'venue' ? 'Claim your venue and start turning visibility into bookings.' : 'List your business and start turning discovery into sales.'}</h1><p class="lead">Tell us about your business and we'll help match you with the right listing, profile, and visibility options.</p><div class="hero-actions"><a class="btn btn-primary" href="/pricing">Back to pricing</a><a class="btn btn-ghost" href="${user ? '/account' : '/signin'}">${user ? 'My account' : 'Sign in'}</a></div></div><div class="search-shell"><span class="eyebrow">Application form</span>${signedInNote}<div class="notice" style="background:rgba(120,180,140,.09);border-color:rgba(120,180,140,.28);color:#d9ecda;"><strong>Free to start.</strong> A free company profile with up to 25 products, no card required. Every listing is reviewed by our team before it goes live.</div><form id="lead-form" class="form-grid" style="margin-top:14px;"><select class="select full" name="listingType"><option value="merchant" ${requestedType === 'merchant' ? 'selected' : ''}>Supplier / Merchant</option>${dsFeature('venues') ? `<option value="venue" ${requestedType === 'venue' ? 'selected' : ''}>Bar / Restaurant / Venue</option>` : ''}</select><input class="input" name="businessName" placeholder="Business name" required /><input class="input" name="contactName" placeholder="Contact name" value="${user?.name || ''}" required /><input class="input" name="email" type="email" placeholder="Email" value="${user?.email || ''}" required /><input class="input" name="phone" type="tel" placeholder="Phone / WhatsApp (optional)" /><input class="input full" name="website" type="url" placeholder="Website or online shop (optional)" /><select class="select" name="businessType" id="lead-business-type" aria-label="Business type">${businessTypeOptions(requestedType)}</select>${!user ? '<input class="input full" name="password" type="password" placeholder="Create password (required for new accounts)" required />' : ''}<div class="turnstile-mount" style="margin-top:12px;"></div><button class="btn btn-primary full" type="submit">${user ? 'Submit application' : 'Create account and submit'}</button><p class="muted" style="font-size:.76rem;margin:10px 0 0;">By submitting you agree to our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p></form><div id="lead-notice"></div></div></div></section>
     <section class="section"><div class="container grid grid-2"><div class="panel"><span class="eyebrow">What happens next</span><h2 style="margin:14px 0;">What happens next.</h2><div class="muted" style="display:grid; gap:12px;"><span>• We review your application and listing details.</span><span>• If you're signed in, your account information pre-fills automatically.</span><span>• We confirm the right plan, profile type, and any featured add-ons.</span><span>• Once approved, your business can appear across the directory, profile pages, and relevant discovery sections.</span></div></div><div class="panel"><span class="eyebrow">Why this matters</span><h2 style="margin:14px 0;">Why list on drinksearcher.net.</h2><p class="muted">This is where suppliers and venues move from browsing to joining — with a clear path into profiles, product visibility, featured placements, and direct customer discovery.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-ghost btn-small" href="/suppliers">View suppliers</a>${dsFeature('venues') ? '<a class="btn btn-ghost btn-small" href="/bars-restaurants">View venues</a>' : ''}</div></div></div></section>`;
 
   mountTurnstile(app);
@@ -2240,7 +2240,7 @@ async function renderSignInPage() {
     if (result.ok) {
       storage.setCurrentUser(result.user);
       notice.innerHTML = '<div class="notice">Signed in successfully. Taking you to your account…</div>';
-      setTimeout(() => finishAuthFlow('account.html'), 300);
+      setTimeout(() => finishAuthFlow('/account'), 300);
       return;
     }
     if (result.emailNotConfirmed) {
@@ -2337,7 +2337,7 @@ async function renderAccountPage() {
   try { user = await dsAuth.getCurrentUser(); } catch {}
   storage.setCurrentUser(user);
   if (!user) {
-    storage.setPostAuthRedirect('account.html');
+    storage.setPostAuthRedirect('/account');
     window.location.href = '/signin';
     return;
   }
@@ -3218,7 +3218,7 @@ async function renderBusinessDashboardPage() {
           { k: 'links', t: 'Direct links to your products' },
           { k: 'edm', t: 'Inclusion in marketing EDMs' }
         ] },
-      { key: 'merchant_premium', name: 'Merchant Premium', rank: 3, price: 'HK$2,480', was: '', listings: 'Unlimited listings', tier: 'Premium', founding: false, checkout: 'merchant_premium', waitlist: 'list-your-business.html?type=merchant&plan=merchant-premium',
+      { key: 'merchant_premium', name: 'Merchant Premium', rank: 3, price: 'HK$2,480', was: '', listings: 'Unlimited listings', tier: 'Premium', founding: false, checkout: 'merchant_premium', waitlist: '/list-your-business?type=merchant&plan=merchant-premium',
         features: [
           { k: 'profile', t: 'Supplier profile page' },
           { k: 'listings', t: 'Unlimited product listings' },
@@ -4987,7 +4987,7 @@ async function renderAdminDashboardPage() {
   const app = $('#app');
   const user = await dsAuth.getCurrentUser();
   if (!user || user.role !== 'admin') {
-    storage.setPostAuthRedirect('admin.html');
+    storage.setPostAuthRedirect('/admin');
     window.location.href = '/signin';
     return;
   }
@@ -6068,7 +6068,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if ((page === 'venues' && !dsFeature('venues'))
       || (page === 'events' && !dsFeature('events'))
       || (page === 'venue-profile' && !dsFeature('venues'))) {
-    location.replace('drinks.html');
+    location.replace('/drinks');
     return;
   }
   setupChrome(activeMap[page] || '');
