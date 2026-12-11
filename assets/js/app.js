@@ -627,10 +627,10 @@ function navHTML(active = '', user) {
     : `<a class="btn btn-ghost btn-small" href="/signin">Sign In / Create Account</a>`;
   return `
     <div class="container nav-inner">
-      <a class="logo brand-logo" href="/" aria-label="DrinkSearcher home"><img src="assets/brand/drinksearcher-logo.webp" alt="DrinkSearcher"></a>
+      <a class="logo brand-logo" href="/" aria-label="DrinkSearcher home"><img src="/assets/brand/drinksearcher-logo.webp" alt="DrinkSearcher"></a>
       <nav class="nav-links" id="nav-links" aria-label="Main">
         <div class="drawer-top">
-          <a class="logo brand-logo" href="/" aria-label="DrinkSearcher home"><img src="assets/brand/drinksearcher-logo.webp" alt="DrinkSearcher"></a>
+          <a class="logo brand-logo" href="/" aria-label="DrinkSearcher home"><img src="/assets/brand/drinksearcher-logo.webp" alt="DrinkSearcher"></a>
           <button class="drawer-close" type="button" aria-label="Close menu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
         <div class="drawer-links">
@@ -652,7 +652,7 @@ function footerHTML() {
     <footer class="footer">
       <div class="container footer-grid">
         <div>
-          <a class="logo brand-logo footer-brand" href="/" aria-label="DrinkSearcher home"><img src="assets/brand/drinksearcher-logo.webp" alt="DrinkSearcher"></a>
+          <a class="logo brand-logo footer-brand" href="/" aria-label="DrinkSearcher home"><img src="/assets/brand/drinksearcher-logo.webp" alt="DrinkSearcher"></a>
           <p class="muted">Discover bottles worth your time, in stock across Hong Kong right now.</p>
         </div>
         <div>
@@ -996,7 +996,7 @@ async function renderHomepage() {
     <section class="section promise-section">
       <div class="container">
         <div class="promise-shell">
-          <div class="promise-photo"><img src="assets/images/sommelier.jpg" alt="Sommelier pouring wine"></div>
+          <div class="promise-photo"><img src="/assets/images/sommelier.jpg" alt="Sommelier pouring wine"></div>
           <div class="promise-copy">
             <span class="eyebrow">Why DrinkSearcher</span>
             <h2>The <span class="text-jade headline-script">Hong Kong</span> Promise</h2>
