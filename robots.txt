@@ -1,13 +1,10 @@
 User-agent: *
 Allow: /
 
-# Private and account surfaces. These also carry a noindex meta tag; the rules
-# here just save the crawler the trip.
-Disallow: /admin
-Disallow: /dashboard
-Disallow: /account
-Disallow: /searcher-account
-Disallow: /blog-admin
-Disallow: /reset-password
+# Private pages (account, dashboard, admin, searcher-account, blog-admin,
+# reset-password) are deliberately NOT disallowed here. They carry
+# <meta name="robots" content="noindex, follow"> instead: Google cannot see a
+# noindex on a URL it is blocked from fetching, so blocking them would leave
+# them eligible to appear in results without a description.
 
 Sitemap: https://drinksearcher.net/sitemap.xml
