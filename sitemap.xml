@@ -6,8 +6,6 @@
   <url><loc>https://drinksearcher.net/blog</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://drinksearcher.net/pricing</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://drinksearcher.net/guide-rooftop-bars</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://drinksearcher.net/signin</loc><priority>0.3</priority></url>
-  <url><loc>https://drinksearcher.net/signup</loc><priority>0.3</priority></url>
   <url><loc>https://drinksearcher.net/list-your-business</loc><priority>0.6</priority></url>
   <url><loc>https://drinksearcher.net/forum</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://drinksearcher.net/about</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>

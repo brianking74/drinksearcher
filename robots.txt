@@ -1,10 +1,13 @@
 User-agent: *
 Allow: /
 
-# Consumer pages
-Disallow: /admin.html
+# Private and account surfaces. These also carry a noindex meta tag; the rules
+# here just save the crawler the trip.
 Disallow: /admin
-Disallow: /dashboard.html
 Disallow: /dashboard
+Disallow: /account
+Disallow: /searcher-account
+Disallow: /blog-admin
+Disallow: /reset-password
 
 Sitemap: https://drinksearcher.net/sitemap.xml

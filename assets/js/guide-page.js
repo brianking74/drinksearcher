@@ -60,7 +60,7 @@
       var showVenues = typeof dsFeature === 'function' ? dsFeature('venues') : false;
 
       var html = '<section class="section-intro"><div class="container">';
-      html += '<a class="guide-home-link" href="index.html">← Back to DrinkSearcher</a>';
+      html += '<a class="guide-home-link" href="/">← Back to DrinkSearcher</a>';
       html += '<span class="kicker">' + esc(guide.topic || 'Guide') + '</span>';
       html += '<h1>' + esc(guide.title) + '</h1>';
       html += '<p class="lead">' + esc(guide.excerpt || '') + '</p>';
@@ -73,7 +73,7 @@
         html += '<div class="topic-label">' + esc(topic) + '</div><ul>';
         sidebarTopics[topic].forEach(function (g) {
           var active = g.slug === wanted ? ' class="active"' : '';
-          html += '<li><a href="guide.html?slug=' + encodeURIComponent(g.slug) + '"' + active + '>' + esc(g.title) + '</a></li>';
+          html += '<li><a href="/guide?slug=' + encodeURIComponent(g.slug) + '"' + active + '>' + esc(g.title) + '</a></li>';
         });
         html += '</ul>';
       });
@@ -90,7 +90,7 @@
         if (e.cuisine) meta += '<span>' + esc(e.cuisine) + '</span>';
 
         var actions = '';
-        if (showVenues && e.venue_slug) actions += '<a class="btn btn-primary" href="venue-template.html?slug=' + encodeURIComponent(e.venue_slug) + '">View venue</a>';
+        if (showVenues && e.venue_slug) actions += '<a class="btn btn-primary" href="/venue-template?slug=' + encodeURIComponent(e.venue_slug) + '">View venue</a>';
         if (e.name) actions += '<a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.name + ' ' + (e.area || '') + ' Hong Kong') + '" target="_blank" rel="noreferrer">Map</a>';
 
         html += '<article class="rooftop-card">';
@@ -105,8 +105,8 @@
       });
 
       html += '<div class="guide-outro"><h3>See you up there</h3><p>Hong Kong\'s scene is always evolving. Bookmark this guide and check back as we update it through the season.</p>';
-      html += '<a class="btn btn-primary" href="drinks.html">Browse the drinks directory →</a>';
-      html += '<a class="btn btn-ghost" href="blog.html">More guides</a></div>';
+      html += '<a class="btn btn-primary" href="/drinks">Browse the drinks directory →</a>';
+      html += '<a class="btn btn-ghost" href="/blog">More guides</a></div>';
       html += '</div></div>';
 
       appEl.innerHTML = html;

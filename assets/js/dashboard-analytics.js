@@ -301,7 +301,7 @@
     return '<div class="panel" style="margin-top:18px;border:1px solid ' + C.border + ';">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">' +
       '<div><strong>' + esc(label.title) + '</strong><div class="muted" style="font-size:.86rem;margin-top:4px;">' + esc(label.body) + '</div></div>' +
-      '<a class="btn btn-primary" href="pricing.html">Claim your founding rate</a></div></div>';
+      '<a class="btn btn-primary" href="/pricing">Claim your founding rate</a></div></div>';
   }
 
   // ---------- panel ---------------------------------------------------

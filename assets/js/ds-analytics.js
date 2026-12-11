@@ -81,7 +81,7 @@
     el.setAttribute('aria-label', 'Analytics cookies');
     el.innerHTML =
       '<div class="ds-consent-inner">' +
-        '<p>We use Google Analytics to see which pages help people find bottles. No analytics cookies are set unless you accept. <a href="privacy.html">Privacy policy</a></p>' +
+        '<p>We use Google Analytics to see which pages help people find bottles. No analytics cookies are set unless you accept. <a href="/privacy">Privacy policy</a></p>' +
         '<div class="ds-consent-actions">' +
           '<button type="button" class="btn btn-primary btn-small" data-consent="granted">Accept</button>' +
           '<button type="button" class="btn btn-ghost btn-small" data-consent="denied">Decline</button>' +

@@ -49,6 +49,27 @@
   ],
   "redirects": [
     {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.drinksearcher.net"
+        }
+      ],
+      "destination": "https://drinksearcher.net/$1",
+      "permanent": true
+    },
+    {
+      "source": "/supplier-profile",
+      "destination": "/supplier-template",
+      "permanent": true
+    },
+    {
+      "source": "/supplier-profile.html",
+      "destination": "/supplier-template",
+      "permanent": true
+    },
+    {
       "source": "/bars-restaurants",
       "destination": "/drinks",
       "permanent": false

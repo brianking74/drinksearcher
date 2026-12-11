@@ -320,7 +320,7 @@ function finishAuthFlow(defaultTarget = 'account.html') {
   // signed-in merchant/venue back to "list your business" instead of their
   // dashboard. Only an explicit save return overrides this.
   if (user && (user.role === 'merchant' || user.role === 'venue') && !hadPendingSave) {
-    window.location.href = 'dashboard.html?role=' + user.role;
+    window.location.href = '/dashboard?role=' + user.role;
     return;
   }
   window.location.href = redirect || defaultTarget;
@@ -511,7 +511,7 @@ async function signOutNow() {
   try { await sb.auth.signOut(); } catch (e) { /* offline is fine */ }
   try { dsAuth.signOut(); } catch (e) { /* noop */ }
   try { storage.signOut(); } catch (e) { /* noop */ }
-  location.href = 'index.html';
+  location.href = '/';
 }
 window.signOutNow = signOutNow;
 
@@ -616,25 +616,25 @@ function navHTML(active = '', user) {
     ['forum.html','Forum'],
     ].filter(Boolean);
   const authActions = user
-    ? `<a class="btn btn-ghost btn-small" href="account.html">My Account</a>`
-    : `<a class="btn btn-ghost btn-small" href="signin.html">Sign In / Create Account</a>`;
+    ? `<a class="btn btn-ghost btn-small" href="/account">My Account</a>`
+    : `<a class="btn btn-ghost btn-small" href="/signin">Sign In / Create Account</a>`;
   return `
     <div class="container nav-inner">
-      <a class="logo brand-logo" href="index.html" aria-label="DrinkSearcher home"><img src="assets/brand/drinksearcher-logo.webp" alt="DrinkSearcher"></a>
+      <a class="logo brand-logo" href="/" aria-label="DrinkSearcher home"><img src="assets/brand/drinksearcher-logo.webp" alt="DrinkSearcher"></a>
       <nav class="nav-links" id="nav-links" aria-label="Main">
         <div class="drawer-top">
-          <a class="logo brand-logo" href="index.html" aria-label="DrinkSearcher home"><img src="assets/brand/drinksearcher-logo.webp" alt="DrinkSearcher"></a>
+          <a class="logo brand-logo" href="/" aria-label="DrinkSearcher home"><img src="assets/brand/drinksearcher-logo.webp" alt="DrinkSearcher"></a>
           <button class="drawer-close" type="button" aria-label="Close menu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
         <div class="drawer-links">
           ${links.map(([href,label]) => `<a class="${active===label?'active':''}" href="${href}">${label}</a>`).join('')}
           <a class="nav-mobile-auth" href="${user ? 'account.html' : 'signin.html'}">${user ? 'My Account' : 'Sign In / Create Account'}</a>
         </div>
-        <a class="btn btn-primary drawer-cta" href="list-your-business.html?type=merchant">List your business</a>
+        <a class="btn btn-primary drawer-cta" href="/list-your-business?type=merchant">List your business</a>
       </nav>
       <div class="nav-actions">
         ${authActions}
-        <a class="btn btn-primary btn-small" href="list-your-business.html?type=merchant">List your business</a>
+        <a class="btn btn-primary btn-small" href="/list-your-business?type=merchant">List your business</a>
         <button class="mobile-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
       </div>
     </div>`;
@@ -645,27 +645,27 @@ function footerHTML() {
     <footer class="footer">
       <div class="container footer-grid">
         <div>
-          <a class="logo brand-logo footer-brand" href="index.html" aria-label="DrinkSearcher home"><img src="assets/brand/drinksearcher-logo.webp" alt="DrinkSearcher"></a>
+          <a class="logo brand-logo footer-brand" href="/" aria-label="DrinkSearcher home"><img src="assets/brand/drinksearcher-logo.webp" alt="DrinkSearcher"></a>
           <p class="muted">Discover bottles worth your time, in stock across Hong Kong right now.</p>
         </div>
         <div>
           <h3 style="font-size:1.1rem; margin-bottom:10px;">Explore</h3>
           <div class="muted" style="display:grid; gap:8px;">
-            <a href="drinks.html">Drinks</a>
-            ${dsFeature('events') ? '<a href="events.html">Events</a>' : ''}
-            ${dsFeature('venues') ? '<a href="bars-restaurants.html">Bars & Restaurants</a>' : ''}
-            <a href="suppliers.html">Suppliers</a>
-            <a href="blog.html">Blog</a>
-            <a href="pricing.html">Pricing</a>
+            <a href="/drinks">Drinks</a>
+            ${dsFeature('events') ? '<a href="/events">Events</a>' : ''}
+            ${dsFeature('venues') ? '<a href="/bars-restaurants">Bars & Restaurants</a>' : ''}
+            <a href="/suppliers">Suppliers</a>
+            <a href="/blog">Blog</a>
+            <a href="/pricing">Pricing</a>
           </div>
         </div>
         <div>
           <h3 style="font-size:1.1rem; margin-bottom:10px;">Trade</h3>
           <div class="muted" style="display:grid; gap:8px;">
-            <a href="list-your-business.html?type=merchant">Join as supplier</a>
-            ${dsFeature('venues') ? '<a href="list-your-business.html?type=venue">Claim your venue</a>' : ''}
-            ${dsFeature('events') ? '<a href="events.html">Promote an event</a>' : ''}
-            <a href="pricing.html">Membership pricing</a>
+            <a href="/list-your-business?type=merchant">Join as supplier</a>
+            ${dsFeature('venues') ? '<a href="/list-your-business?type=venue">Claim your venue</a>' : ''}
+            ${dsFeature('events') ? '<a href="/events">Promote an event</a>' : ''}
+            <a href="/pricing">Membership pricing</a>
           </div>
         </div>
         <div>
@@ -676,9 +676,9 @@ function footerHTML() {
       <div class="container footer-bottom">
         <small>© ${new Date().getFullYear()} DrinkSearcher. All rights reserved.</small>
         <div class="footer-legal">
-          <a href="about.html">About</a>
-          <a href="privacy.html">Privacy Policy</a>
-          <a href="terms.html">Terms of Service</a>
+          <a href="/about">About</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Service</a>
           <a href="mailto:hello@drinksearcher.net">Contact</a>
           <button type="button" data-consent-reset>Cookie preferences</button>
         </div>
@@ -722,7 +722,7 @@ async function setupChrome(activeLabel) {
   const signOutBtn = $('#signout-btn');
   if (signOutBtn) signOutBtn.addEventListener('click', async () => {
     await dsAuth.signOut();
-    window.location.href = 'index.html';
+    window.location.href = '/';
   });
   window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 8));
 }
@@ -731,7 +731,7 @@ async function saveItem(item) {
   if (!storage.getCurrentUser()) {
     storage.setPendingSave(item);
     storage.setPostAuthRedirect(currentPagePath());
-    window.location.href = 'signin.html?intent=save';
+    window.location.href = '/signin?intent=save';
     return;
   }
   const exists = isSaved(item.id);
@@ -945,7 +945,7 @@ async function renderHomepage() {
   const bottlesSection = featuredDrinks.length ? `
     <section class="section homepage-bottles-section">
       <div class="container">
-        <div class="section-head carousel-head"><div><span class="eyebrow">Popular in Hong Kong</span><h2>Featured bottles available now.</h2><p class="lead" style="margin-top:14px;">The bottles Hong Kong drinkers are searching for, available now from trusted local suppliers.</p></div><div class="carousel-controls"><button class="carousel-arrow" type="button" data-carousel-target="featured-bottles" data-dir="-1" aria-label="Scroll bottles left">←</button><button class="carousel-arrow" type="button" data-carousel-target="featured-bottles" data-dir="1" aria-label="Scroll bottles right">→</button><a class="btn btn-ghost" href="drinks.html">See all drinks</a></div></div>
+        <div class="section-head carousel-head"><div><span class="eyebrow">Popular in Hong Kong</span><h2>Featured bottles available now.</h2><p class="lead" style="margin-top:14px;">The bottles Hong Kong drinkers are searching for, available now from trusted local suppliers.</p></div><div class="carousel-controls"><button class="carousel-arrow" type="button" data-carousel-target="featured-bottles" data-dir="-1" aria-label="Scroll bottles left">←</button><button class="carousel-arrow" type="button" data-carousel-target="featured-bottles" data-dir="1" aria-label="Scroll bottles right">→</button><a class="btn btn-ghost" href="/drinks">See all drinks</a></div></div>
         <div class="carousel-shell"><div class="carousel-track bottles-carousel" id="featured-bottles">${featuredDrinks.map(d => renderCard({...d}, {type:'drink', portrait:true, showBadge:false, showDescription:false, href:`product.html?name=${slugify(d.name)}`, className:'homepage-bottle-card', cta:`${ctaLink('View', `product.html?name=${slugify(d.name)}`, 'btn btn-primary btn-small', 'View details')}${d.buy ? ` <a class="btn btn-ghost btn-small" href="${d.buy}" target="_blank" rel="noreferrer">Buy →</a>` : ''}`})).join('')}</div></div>
       </div>
     </section>` : '';
@@ -982,7 +982,7 @@ async function renderHomepage() {
     <section class="section homepage-suppliers-section">
       <div class="container">
         <div class="section-head section-head-center"><div><span class="eyebrow">Directory</span><h2>Premium <span class="text-gold headline-script">suppliers</span></h2><p class="lead" style="margin-top:14px;">Merchants, specialists, and local producers worth knowing — browse by neighbourhood, style, or specialty.</p></div></div>
-        <div class="grid grid-4">${featuredSuppliers.map(s => renderCard({...s, tierLabel: ''}, {type:'supplier', showBadge:false, hideMetaPills:true, href:`supplier-template.html?slug=${s.slug}`, cta:`<a class="btn btn-primary btn-small" href="supplier-template.html?slug=${s.slug}">View</a>`})).join('')}</div>
+        <div class="grid grid-4">${featuredSuppliers.map(s => renderCard({...s, tierLabel: ''}, {type:'supplier', showBadge:false, hideMetaPills:true, href:`supplier-template.html?slug=${s.slug}`, cta:`<a class="btn btn-primary btn-small" href="/supplier-template?slug=${s.slug}">View</a>`})).join('')}</div>
       </div>
     </section>
 
@@ -1014,7 +1014,7 @@ async function renderHomepage() {
 
     ${dsFeature('events') ? `<section class="section">
       <div class="container">
-        <div class="section-head"><div><span class="eyebrow">Calendar</span><h2>Upcoming <em>Events</em></h2></div><a class="btn btn-ghost" href="events.html">Open events page</a></div>
+        <div class="section-head"><div><span class="eyebrow">Calendar</span><h2>Upcoming <em>Events</em></h2></div><a class="btn btn-ghost" href="/events">Open events page</a></div>
         <div class="grid grid-4">${events.map(evt => renderCard({name:evt.name, area:'Hong Kong', venue:evt.venue, date:evt.date, image:evt.image, description:evt.venue, tierLabel:evt.type}, {type:'event', className:'event-card', href:buildSearchHref('events.html', evt.name), cta:ctaLink('View', buildSearchHref('events.html', evt.name), 'btn btn-primary btn-small')})).join('')}</div>
       </div>
     </section>` : ''}
@@ -1032,9 +1032,9 @@ async function renderHomepage() {
 
     <section class="section" id="join-trade">
       <div class="container ${dsFeature('venues') ? 'grid grid-3' : 'grid grid-2'}">
-        <div class="panel"><span class="eyebrow">For drinks suppliers</span><h3 style="margin:14px 0;">Reach buyers already searching for what you stock.</h3><p class="muted">Start with a free directory listing, list your first 25 products for free, and upgrade when you want stronger visibility.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-primary btn-small" href="pricing.html">View pricing</a><a class="btn btn-ghost btn-small" href="list-your-business.html?type=merchant">List as supplier</a></div></div>
-        ${dsFeature('venues') ? `<div class="panel"><span class="eyebrow">For bar owners</span><h3 style="margin:14px 0;">Get discovered by locals and visitors looking for their next favorite spot.</h3><p class="muted">Create a free venue profile, add booking links, promote events, and feature your bar on neighbourhood discovery lists.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-secondary btn-small" href="pricing.html">Venue pricing</a><a class="btn btn-ghost btn-small" href="list-your-business.html?type=venue">Claim venue</a></div></div>` : ''}
-        <div class="panel"><span class="eyebrow">The forum</span><h3 style="margin:14px 0;">Ask the community. Get answers from suppliers.</h3><p class="muted">Post a question about a bottle, a vintage, or where to find it in stock &mdash; suppliers and other drinkers reply on the forum.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-primary btn-small" href="forum.html">Visit the forum</a><a class="btn btn-ghost btn-small" href="forum.html#ask">Ask a question</a></div></div>
+        <div class="panel"><span class="eyebrow">For drinks suppliers</span><h3 style="margin:14px 0;">Reach buyers already searching for what you stock.</h3><p class="muted">Start with a free directory listing, list your first 25 products for free, and upgrade when you want stronger visibility.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-primary btn-small" href="/pricing">View pricing</a><a class="btn btn-ghost btn-small" href="/list-your-business?type=merchant">List as supplier</a></div></div>
+        ${dsFeature('venues') ? `<div class="panel"><span class="eyebrow">For bar owners</span><h3 style="margin:14px 0;">Get discovered by locals and visitors looking for their next favorite spot.</h3><p class="muted">Create a free venue profile, add booking links, promote events, and feature your bar on neighbourhood discovery lists.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-secondary btn-small" href="/pricing">Venue pricing</a><a class="btn btn-ghost btn-small" href="/list-your-business?type=venue">Claim venue</a></div></div>` : ''}
+        <div class="panel"><span class="eyebrow">The forum</span><h3 style="margin:14px 0;">Ask the community. Get answers from suppliers.</h3><p class="muted">Post a question about a bottle, a vintage, or where to find it in stock &mdash; suppliers and other drinkers reply on the forum.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-primary btn-small" href="/forum">Visit the forum</a><a class="btn btn-ghost btn-small" href="/forum#ask">Ask a question</a></div></div>
       </div>
     </section>
 
@@ -1179,7 +1179,7 @@ async function renderSupplierDirectory() {
     const enhanced = sData.enhanced.filter(s => match(s.area, s.specialty, 'enhanced', [s.name, s.area, s.specialty]));
     const featured = sData.featured.filter(s => match(s.area, s.specialty, 'featured', [s.name, s.area, s.specialty]));
     const standard = sData.standard.filter(s => match(s[1], s[3], 'standard', [s[0], s[1], s[3]]));
-    $('#supplier-enhanced').innerHTML = enhanced.length ? enhanced.map(s => renderCard({...s, tierLabel:'Enhanced'}, {type:'supplier', hideMetaPills:true, href:`supplier-template.html?slug=${s.slug}`, cta:`<a class="btn btn-primary btn-small" href="supplier-template.html?slug=${s.slug}">View</a>`})).join('') : '<div class="empty-state">No enhanced suppliers match these filters.</div>';
+    $('#supplier-enhanced').innerHTML = enhanced.length ? enhanced.map(s => renderCard({...s, tierLabel:'Enhanced'}, {type:'supplier', hideMetaPills:true, href:`supplier-template.html?slug=${s.slug}`, cta:`<a class="btn btn-primary btn-small" href="/supplier-template?slug=${s.slug}">View</a>`})).join('') : '<div class="empty-state">No enhanced suppliers match these filters.</div>';
     $('#supplier-featured').innerHTML = featured.length ? featured.map(s => renderCard({...s, tierLabel:'Featured'}, {type:'supplier', hideMetaPills:true, small:true, href:hasUsableHref(s.website) ? s.website : buildSearchHref('suppliers.html', s.name, s.area), cta:hasUsableHref(s.website) ? ctaLink('Visit website', s.website, 'btn btn-ghost btn-small') : ctaLink('View listing', buildSearchHref('suppliers.html', s.name, s.area), 'btn btn-ghost btn-small')})).join('') : '<div class="empty-state">No featured suppliers match these filters.</div>';
     $('#supplier-standard').innerHTML = standard.length ? standard.map(row => `<div class="list-row"><div><strong>${row[0]}</strong></div><div>${row[1]}</div><div>${row[2]}</div><div>${row[3]}</div></div>`).join('') : '<div class="empty-state">No standard suppliers match these filters.</div>';
     const totalMatches = enhanced.length + featured.length + standard.length;
@@ -1238,7 +1238,7 @@ async function renderBottleDetail() {
   const app = $('#app');
   const name = queryParam('name') || '';
   if (!name) {
-    app.innerHTML = `<div class="empty-state">No bottle specified. <a href="drinks.html">Browse drinks →</a></div>`;
+    app.innerHTML = `<div class="empty-state">No bottle specified. <a href="/drinks">Browse drinks →</a></div>`;
     return;
   }
 
@@ -1291,7 +1291,7 @@ async function renderBottleDetail() {
     r.supplier_tier = p ? (p.tier || 'standard') : 'standard';
   });
   if (!supplierCount) {
-    app.innerHTML = `<div class="empty-state">Bottle not found: "${safe(decodeURIComponent(name))}". <a href="drinks.html">Browse drinks →</a></div>`;
+    app.innerHTML = `<div class="empty-state">Bottle not found: "${safe(decodeURIComponent(name))}". <a href="/drinks">Browse drinks →</a></div>`;
     return;
   }
   const drink = supplierRows[0];
@@ -1309,7 +1309,7 @@ async function renderBottleDetail() {
 
   app.innerHTML = `
     <nav class="breadcrumb"><div class="container">
-      <a href="index.html">Home</a> › <a href="drinks.html">Drinks</a>${drink.type ? ` › <a href="drinks.html?q=${encodeURIComponent(drink.type)}">${safe(drink.type)}</a>` : ''} › <span>${safe(drink.name)}</span>
+      <a href="/">Home</a> › <a href="/drinks">Drinks</a>${drink.type ? ` › <a href="/drinks?q=${encodeURIComponent(drink.type)}">${safe(drink.type)}</a>` : ''} › <span>${safe(drink.name)}</span>
     </div></nav>
 
     <section class="section bottle-hero">
@@ -1356,7 +1356,7 @@ async function renderBottleDetail() {
                 ${(i === 0 || s.buy_url || s.supplier_tier === 'enhanced' || s.supplier_tier === 'featured') ? `<div class="supplier-row__actions">
                   ${s.check_status === 'out_of_stock'
                     ? (s.buy_url ? `<a href="${safe(s.buy_url)}" target="_blank" rel="noreferrer" class="btn btn-ghost btn-small" data-track-id="${safe(s.id)}" data-track-name="${safe(s.name)}" data-track-supplier="${safe(s.supplier_name || '')}">Check stock</a>` : '')
-                    : s.buy_url ? `<a href="${safe(s.buy_url)}" target="_blank" rel="noreferrer" class="btn btn-primary btn-small" data-track-id="${safe(s.id)}" data-track-name="${safe(s.name)}" data-track-supplier="${safe(s.supplier_name || '')}">Buy now →</a>` : (s.supplier_tier === 'enhanced' || s.supplier_tier === 'featured') ? `<a href="supplier-template.html?slug=${safe(slugify(s.supplier_name || ''))}" class="btn btn-ghost btn-small">View supplier</a>` : ''}
+                    : s.buy_url ? `<a href="${safe(s.buy_url)}" target="_blank" rel="noreferrer" class="btn btn-primary btn-small" data-track-id="${safe(s.id)}" data-track-name="${safe(s.name)}" data-track-supplier="${safe(s.supplier_name || '')}">Buy now →</a>` : (s.supplier_tier === 'enhanced' || s.supplier_tier === 'featured') ? `<a href="/supplier-template?slug=${safe(slugify(s.supplier_name || ''))}" class="btn btn-ghost btn-small">View supplier</a>` : ''}
                   <a class="supplier-row__report" href="mailto:hello@drinksearcher.net?subject=${encodeURIComponent('Listing report: ' + (s.name || ''))}&body=${encodeURIComponent('This listing looks wrong or the link is broken:\n\n' + (s.name || '') + '\n' + (s.buy_url || ''))}" title="Report a wrong price or a broken link">Report</a>
                 </div>` : ''}
                 </div>
@@ -1387,7 +1387,7 @@ async function renderBottleDetail() {
                 <h3 class="card-title">${safe(v.name)}</h3>
                 ${v.specialty ? `<p class="card-subtitle">${safe(v.specialty)}</p>` : ''}
                 <div class="card-actions">
-                  <a class="btn btn-ghost btn-small" href="venue-profile.html?name=${slugify(v.name)}">View →</a>
+                  <a class="btn btn-ghost btn-small" href="/venue-profile?name=${slugify(v.name)}">View →</a>
                   ${v.website && v.website !== '#' ? `<a class="btn btn-primary btn-small" href="${safe(v.website)}" target="_blank" rel="noreferrer">Book →</a>` : ''}
                 </div>
               </div>
@@ -1402,7 +1402,7 @@ async function renderBottleDetail() {
         <div class="section-head">
           <div><span class="eyebrow">Drink it here</span><h2>No venues tagged yet</h2></div>
         </div>
-        <p class="muted">Know a bar that pours this? <a href="signup.html">Join as a venue</a> and tag it.</p>
+        <p class="muted">Know a bar that pours this? <a href="/signup">Join as a venue</a> and tag it.</p>
       </div>
     </section>
     ` : '')}
@@ -1430,7 +1430,7 @@ async function renderBottleDetail() {
         `}
         <div class="review-form-shell" id="review-form-shell">
           <h3>Write a review</h3>
-          <p class="muted" id="review-signin-prompt">Please <a href="signin.html">sign in</a> to leave a review.</p>
+          <p class="muted" id="review-signin-prompt">Please <a href="/signin">sign in</a> to leave a review.</p>
           <form id="review-form" style="display:none;">
             <textarea id="review-content" rows="4" placeholder="What did you think of this bottle? Where did you try it?" required></textarea>
             <div class="review-rating-row">
@@ -1529,7 +1529,7 @@ async function startCheckout(planSlug) {
     try { localStorage.setItem('ds_pending_plan', String(planSlug)); } catch (e) { /* noop */ }
     const kind = String(planSlug).startsWith('venue') ? 'venue' : 'merchant';
     const planParam = String(planSlug).replace(/_/g, '-');
-    location.href = 'list-your-business.html?type=' + kind + '&plan=' + encodeURIComponent(planParam);
+    location.href = '/list-your-business?type=' + kind + '&plan=' + encodeURIComponent(planParam);
     return;
   }
   const type = String(planSlug).startsWith('venue') ? 'venue' : 'merchant';
@@ -1572,7 +1572,7 @@ async function openBillingPortal(flow) {
   try {
     const { data: sessionData } = await sb.auth.getSession();
     const token = (sessionData && sessionData.session && sessionData.session.access_token) || '';
-    if (!token) { location.href = 'signin.html'; return; }
+    if (!token) { location.href = '/signin'; return; }
     const role = state.activeRole || 'merchant';
     const res = await fetch(`${SUPABASE_URL}/functions/v1/billing-portal`, {
       method: 'POST',
@@ -1608,8 +1608,8 @@ async function renderPricingPage() {
           <div class="pricing-toggle" style="margin-top:28px"><span class="badge jade">Founding offer</span></div>
           <p class="muted" style="margin-top:12px">Founding members lock today's lower price for life — standard rates return once the launch window closes. Most approved profiles can be ready in 2–5 working days after content and verification are complete.</p>
           <div class="hero-actions" style="margin-top:30px">
-            <a class="btn btn-primary" href="list-your-business.html?type=merchant">Start your application</a>
-            ${dsFeature('venues') ? '<a class="btn btn-ghost" href="list-your-business.html?type=venue">Claim your venue</a>' : ''}
+            <a class="btn btn-primary" href="/list-your-business?type=merchant">Start your application</a>
+            ${dsFeature('venues') ? '<a class="btn btn-ghost" href="/list-your-business?type=venue">Claim your venue</a>' : ''}
           </div>
         </div>
       </div>
@@ -1631,7 +1631,7 @@ async function renderPricingPage() {
               <li>Standard supplier directory placement</li>
               <li>Click insights: monthly snapshot email</li>
             </ul>
-            <a class="btn btn-ghost btn-block" href="list-your-business.html?type=merchant&plan=merchant-starter">Start free</a>
+            <a class="btn btn-ghost btn-block" href="/list-your-business?type=merchant&plan=merchant-starter">Start free</a>
           </article>
           <article class="price-card featured-tier">
             <span class="badge jade">Founding offer</span>
@@ -1700,7 +1700,7 @@ async function renderPricingPage() {
               <li>1 event listing</li>
               <li>Click insights: monthly snapshot email</li>
             </ul>
-            <a class="btn btn-ghost btn-block" href="list-your-business.html?type=venue&plan=venue-starter">Start free</a>
+            <a class="btn btn-ghost btn-block" href="/list-your-business?type=venue&plan=venue-starter">Start free</a>
           </article>
           <article class="price-card featured-tier">
             <span class="badge jade">Founding offer</span>
@@ -1787,10 +1787,10 @@ function renderLeadCapturePage() {
   const selectedPlans = plans[requestedType] || plans.merchant;
   const signedInNote = user
     ? `<div class="notice">Signed in as ${user.email}. Your details are prefilled and any submission will appear in your account dashboard.</div>`
-    : `<div class="notice">Have an account already? <a class="text-jade" href="signin.html">Sign in</a> to prefill your details and track submissions.</div>`;
+    : `<div class="notice">Have an account already? <a class="text-jade" href="/signin">Sign in</a> to prefill your details and track submissions.</div>`;
   app.innerHTML = `
-    <section class="hero" style="min-height:62vh;"><div class="hero-media" style="background-image:url('${requestedType === 'venue' ? siteImages.rooftop : siteImages.shop}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">${requestedType === 'venue' ? 'Claim your venue' : 'List your business'}</span><h1>${requestedType === 'venue' ? 'Claim your venue and start turning visibility into bookings.' : 'List your business and start turning discovery into sales.'}</h1><p class="lead">Tell us about your business and we'll help match you with the right listing, profile, and visibility options.</p><div class="hero-actions"><a class="btn btn-primary" href="pricing.html">Back to pricing</a><a class="btn btn-ghost" href="${user ? 'account.html' : 'signin.html'}">${user ? 'My account' : 'Sign in'}</a></div></div><div class="search-shell"><span class="eyebrow">Application form</span>${signedInNote}<div class="notice" style="background:rgba(120,180,140,.09);border-color:rgba(120,180,140,.28);color:#d9ecda;"><strong>Free to start.</strong> A free company profile with up to 25 products, no card required. Every listing is reviewed by our team before it goes live.</div><form id="lead-form" class="form-grid" style="margin-top:14px;"><select class="select full" name="listingType"><option value="merchant" ${requestedType === 'merchant' ? 'selected' : ''}>Supplier / Merchant</option>${dsFeature('venues') ? `<option value="venue" ${requestedType === 'venue' ? 'selected' : ''}>Bar / Restaurant / Venue</option>` : ''}</select><input class="input" name="businessName" placeholder="Business name" required /><input class="input" name="contactName" placeholder="Contact name" value="${user?.name || ''}" required /><input class="input" name="email" type="email" placeholder="Email" value="${user?.email || ''}" required /><input class="input" name="phone" type="tel" placeholder="Phone / WhatsApp (optional)" /><input class="input full" name="website" type="url" placeholder="Website or online shop (optional)" /><select class="select" name="businessType" id="lead-business-type" aria-label="Business type">${businessTypeOptions(requestedType)}</select>${!user ? '<input class="input full" name="password" type="password" placeholder="Create password (required for new accounts)" required />' : ''}<div class="turnstile-mount" style="margin-top:12px;"></div><button class="btn btn-primary full" type="submit">${user ? 'Submit application' : 'Create account and submit'}</button><p class="muted" style="font-size:.76rem;margin:10px 0 0;">By submitting you agree to our <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p></form><div id="lead-notice"></div></div></div></section>
-    <section class="section"><div class="container grid grid-2"><div class="panel"><span class="eyebrow">What happens next</span><h2 style="margin:14px 0;">What happens next.</h2><div class="muted" style="display:grid; gap:12px;"><span>• We review your application and listing details.</span><span>• If you're signed in, your account information pre-fills automatically.</span><span>• We confirm the right plan, profile type, and any featured add-ons.</span><span>• Once approved, your business can appear across the directory, profile pages, and relevant discovery sections.</span></div></div><div class="panel"><span class="eyebrow">Why this matters</span><h2 style="margin:14px 0;">Why list on drinksearcher.net.</h2><p class="muted">This is where suppliers and venues move from browsing to joining — with a clear path into profiles, product visibility, featured placements, and direct customer discovery.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-ghost btn-small" href="suppliers.html">View suppliers</a>${dsFeature('venues') ? '<a class="btn btn-ghost btn-small" href="bars-restaurants.html">View venues</a>' : ''}</div></div></div></section>`;
+    <section class="hero" style="min-height:62vh;"><div class="hero-media" style="background-image:url('${requestedType === 'venue' ? siteImages.rooftop : siteImages.shop}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">${requestedType === 'venue' ? 'Claim your venue' : 'List your business'}</span><h1>${requestedType === 'venue' ? 'Claim your venue and start turning visibility into bookings.' : 'List your business and start turning discovery into sales.'}</h1><p class="lead">Tell us about your business and we'll help match you with the right listing, profile, and visibility options.</p><div class="hero-actions"><a class="btn btn-primary" href="/pricing">Back to pricing</a><a class="btn btn-ghost" href="${user ? 'account.html' : 'signin.html'}">${user ? 'My account' : 'Sign in'}</a></div></div><div class="search-shell"><span class="eyebrow">Application form</span>${signedInNote}<div class="notice" style="background:rgba(120,180,140,.09);border-color:rgba(120,180,140,.28);color:#d9ecda;"><strong>Free to start.</strong> A free company profile with up to 25 products, no card required. Every listing is reviewed by our team before it goes live.</div><form id="lead-form" class="form-grid" style="margin-top:14px;"><select class="select full" name="listingType"><option value="merchant" ${requestedType === 'merchant' ? 'selected' : ''}>Supplier / Merchant</option>${dsFeature('venues') ? `<option value="venue" ${requestedType === 'venue' ? 'selected' : ''}>Bar / Restaurant / Venue</option>` : ''}</select><input class="input" name="businessName" placeholder="Business name" required /><input class="input" name="contactName" placeholder="Contact name" value="${user?.name || ''}" required /><input class="input" name="email" type="email" placeholder="Email" value="${user?.email || ''}" required /><input class="input" name="phone" type="tel" placeholder="Phone / WhatsApp (optional)" /><input class="input full" name="website" type="url" placeholder="Website or online shop (optional)" /><select class="select" name="businessType" id="lead-business-type" aria-label="Business type">${businessTypeOptions(requestedType)}</select>${!user ? '<input class="input full" name="password" type="password" placeholder="Create password (required for new accounts)" required />' : ''}<div class="turnstile-mount" style="margin-top:12px;"></div><button class="btn btn-primary full" type="submit">${user ? 'Submit application' : 'Create account and submit'}</button><p class="muted" style="font-size:.76rem;margin:10px 0 0;">By submitting you agree to our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p></form><div id="lead-notice"></div></div></div></section>
+    <section class="section"><div class="container grid grid-2"><div class="panel"><span class="eyebrow">What happens next</span><h2 style="margin:14px 0;">What happens next.</h2><div class="muted" style="display:grid; gap:12px;"><span>• We review your application and listing details.</span><span>• If you're signed in, your account information pre-fills automatically.</span><span>• We confirm the right plan, profile type, and any featured add-ons.</span><span>• Once approved, your business can appear across the directory, profile pages, and relevant discovery sections.</span></div></div><div class="panel"><span class="eyebrow">Why this matters</span><h2 style="margin:14px 0;">Why list on drinksearcher.net.</h2><p class="muted">This is where suppliers and venues move from browsing to joining — with a clear path into profiles, product visibility, featured placements, and direct customer discovery.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-ghost btn-small" href="/suppliers">View suppliers</a>${dsFeature('venues') ? '<a class="btn btn-ghost btn-small" href="/bars-restaurants">View venues</a>' : ''}</div></div></div></section>`;
 
   mountTurnstile(app);
 
@@ -2069,7 +2069,7 @@ async function renderVenueProfile() {
         </div>
       </div>
     </section>` : ''}
-    <section class="section-tight"><div class="container${claimed ? '' : ' grid grid-2'}">${claimed ? `<div class="panel"><span class="eyebrow">Find us</span><h3 style="margin:14px 0;">${safe(v.name)}${v.area ? ` · ${safe(v.area)}` : ''}</h3><div style="border-radius:8px;overflow:hidden;border:1px solid var(--border);"><iframe title="Map of ${safe(v.name)}" src="https://maps.google.com/maps?q=${encodeURIComponent(((v.name || '') + ' ' + (v.area || '') + ' Hong Kong').trim())}&output=embed" width="100%" height="300" style="border:0;display:block;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>${v.maps_url ? `<div class="inline-actions" style="margin-top:14px;"><a class="btn btn-ghost btn-small" href="${safe(v.maps_url)}" target="_blank" rel="noreferrer">Open in Google Maps</a></div>` : ''}</div>` : `<div class="panel"><span class="eyebrow">Claim your venue</span><h3 style="margin:14px 0;">Own this venue?</h3><p class="muted">Add direct booking links, imagery, and promoted placement so guests find you first.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-primary" href="list-your-business.html?type=venue&claim=${encodeURIComponent(slug)}">Claim your venue</a></div></div>`}</div></section>
+    <section class="section-tight"><div class="container${claimed ? '' : ' grid grid-2'}">${claimed ? `<div class="panel"><span class="eyebrow">Find us</span><h3 style="margin:14px 0;">${safe(v.name)}${v.area ? ` · ${safe(v.area)}` : ''}</h3><div style="border-radius:8px;overflow:hidden;border:1px solid var(--border);"><iframe title="Map of ${safe(v.name)}" src="https://maps.google.com/maps?q=${encodeURIComponent(((v.name || '') + ' ' + (v.area || '') + ' Hong Kong').trim())}&output=embed" width="100%" height="300" style="border:0;display:block;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>${v.maps_url ? `<div class="inline-actions" style="margin-top:14px;"><a class="btn btn-ghost btn-small" href="${safe(v.maps_url)}" target="_blank" rel="noreferrer">Open in Google Maps</a></div>` : ''}</div>` : `<div class="panel"><span class="eyebrow">Claim your venue</span><h3 style="margin:14px 0;">Own this venue?</h3><p class="muted">Add direct booking links, imagery, and promoted placement so guests find you first.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-primary" href="/list-your-business?type=venue&claim=${encodeURIComponent(slug)}">Claim your venue</a></div></div>`}</div></section>
 `;
   bindSaveButtons(app);
 }
@@ -2132,11 +2132,11 @@ async function renderSupplierProfile() {
   const catalogueHTML = catalogue.length
     ? (catalogue.length <= 3
         ? `<div class="catalogue-list">${catalogue.map(item => renderCatalogueRow(item)).join('')}</div>`
-        : `<div class="grid grid-3">${catalogue.map(item => renderCard({name:item.name, area, price:item.price, image:item.image || siteImages.shop, type:item.type || specialty, description:item.description || ''}, {type:'drink', href:`product.html?name=${slugify(item.name)}`, cta:`<a class="btn btn-primary btn-small" href="product.html?name=${slugify(item.name)}">View</a>`})).join('')}</div>`)
+        : `<div class="grid grid-3">${catalogue.map(item => renderCard({name:item.name, area, price:item.price, image:item.image || siteImages.shop, type:item.type || specialty, description:item.description || ''}, {type:'drink', href:`product.html?name=${slugify(item.name)}`, cta:`<a class="btn btn-primary btn-small" href="/product?name=${slugify(item.name)}">View</a>`})).join('')}</div>`)
     : '<div class="empty-state"><h3>No products listed yet.</h3><p class="muted">This supplier\'s catalogue is being added.</p></div>';
 
   const eventsHTML = supplierEvents.length
-    ? `<div class="grid grid-2">${supplierEvents.map(evt => renderCard({name:evt.name, area:evt.area || area, venue:name, date:evt.date, image:evt.image || siteImages.event, tierLabel:'Supplier event'}, {type:'event', className:'event-card', cta:`<a class="btn btn-primary btn-small" href="events.html">Browse events</a>`})).join('')}</div>`
+    ? `<div class="grid grid-2">${supplierEvents.map(evt => renderCard({name:evt.name, area:evt.area || area, venue:name, date:evt.date, image:evt.image || siteImages.event, tierLabel:'Supplier event'}, {type:'event', className:'event-card', cta:`<a class="btn btn-primary btn-small" href="/events">Browse events</a>`})).join('')}</div>`
     : '<div class="empty-state"><h3>No upcoming events.</h3><p class="muted">Check back soon for tastings and launches.</p></div>';
 
   app.innerHTML = `
@@ -2145,7 +2145,7 @@ async function renderSupplierProfile() {
     <section id="catalogue" class="section-tight"><div class="container"><div class="section-head catalogue-head"><div><span class="eyebrow">Catalogue</span><h2>Bottles and categories to start with.</h2><p class="lead" style="margin-top:14px;">Live products this supplier has listed with us.</p></div></div>${catalogueHTML}</div></section>
     <section id="overview" class="section"><div class="container split"><div><span class="eyebrow">Overview</span><h2>${claimed ? 'Why shoppers use this supplier.' : 'About this listing.'}</h2><p class="lead" style="margin-top:16px;">${claimed ? 'Get a quick sense of what this merchant does best, the bottle categories they are known for, and the easiest route to browse or buy locally.' : 'This business appears in our Hong Kong supplier directory. The owner has not claimed the listing yet, so stock and store links are not shown.'}</p></div><div class="panel"><div class="muted" style="display:grid; gap:12px;">${sellingPoints.length ? sellingPoints.map(i => `<span>• ${i}</span>`).join('') : (claimed ? '<span>• Hong Kong supplier</span><span>• Direct store links</span><span>• Local availability</span>' : '<span>• Listed in our Hong Kong supplier directory</span><span>• Profile not yet claimed by the business</span>')}</div></div></div></section>
     ${dsFeature('events') ? `<section id="events" class="section"><div class="container"><div class="section-head"><div><span class="eyebrow">Supplier events</span><h2>Tastings and activations worth watching.</h2><p class="lead" style="margin-top:14px;">Supplier tastings and launches worth planning your calendar around.</p></div></div>${eventsHTML}</div></section>` : ''}
-    <section id="contact" class="section"><div class="container ${claimed ? '' : 'grid grid-2'}"><div class="panel"><span class="eyebrow">Contact</span><h3 style="margin:14px 0;">Ready to browse or buy?</h3><div class="muted" style="display:grid; gap:10px;">${claimed ? `${phone ? `<span>${safe(phone)}</span>` : ''}<span>${safe(area || 'Hong Kong')}</span><span><a href="${safe(website)}" target="_blank" rel="noreferrer">${website === '#' ? 'Visit website' : safe(website)}</a></span>` : `<span>Contact details are hidden until this listing is claimed. <a class="text-gold" href="list-your-business.html?type=merchant&claim=${encodeURIComponent(slug)}">Claim this listing</a> to add them.</span>`}</div></div>${claimed ? '' : `<div class="panel"><span class="eyebrow">Own this supplier listing?</span><h3 style="margin:14px 0;">Get your profile live</h3><p class="muted">Add your story, catalogue, and store links so shoppers can move from discovery to purchase more easily.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-primary btn-small" href="list-your-business.html?type=merchant&claim=${encodeURIComponent(slug)}">Claim this listing</a></div></div>`}</div></section>`;
+    <section id="contact" class="section"><div class="container ${claimed ? '' : 'grid grid-2'}"><div class="panel"><span class="eyebrow">Contact</span><h3 style="margin:14px 0;">Ready to browse or buy?</h3><div class="muted" style="display:grid; gap:10px;">${claimed ? `${phone ? `<span>${safe(phone)}</span>` : ''}<span>${safe(area || 'Hong Kong')}</span><span><a href="${safe(website)}" target="_blank" rel="noreferrer">${website === '#' ? 'Visit website' : safe(website)}</a></span>` : `<span>Contact details are hidden until this listing is claimed. <a class="text-gold" href="/list-your-business?type=merchant&claim=${encodeURIComponent(slug)}">Claim this listing</a> to add them.</span>`}</div></div>${claimed ? '' : `<div class="panel"><span class="eyebrow">Own this supplier listing?</span><h3 style="margin:14px 0;">Get your profile live</h3><p class="muted">Add your story, catalogue, and store links so shoppers can move from discovery to purchase more easily.</p><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-primary btn-small" href="/list-your-business?type=merchant&claim=${encodeURIComponent(slug)}">Claim this listing</a></div></div>`}</div></section>`;
   bindSaveButtons(app);
 }
 
@@ -2166,7 +2166,7 @@ async function renderSignInPage() {
   // holding a session renders "Welcome back" and the reset form is unreachable.
   if ((recoveryType === 'recovery' || recoveryType === 'magiclink' || accessToken) && accessToken && refreshToken) {
     app.innerHTML = `
-      <section class="hero" style="min-height:52vh;"><div class="hero-media" style="background-image:url('${siteImages.hero}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">Account</span><h1>Choose a new password.</h1><p class="lead">Enter a new password for your account.</p></div><div class="search-shell"><span class="eyebrow">Reset password</span><form id="recovery-form" class="form-grid" style="margin-top:14px;"><input class="input full" name="password" type="password" placeholder="New password" required minlength="8" /><input class="input full" name="confirm" type="password" placeholder="Confirm new password" required minlength="8" /><button class="btn btn-primary full" type="submit">Update password</button></form><div id="recovery-notice"></div><p class="muted" style="margin-top:16px;"><a class="text-jade" href="signin.html">Back to sign in</a></p></div></div></section>`;
+      <section class="hero" style="min-height:52vh;"><div class="hero-media" style="background-image:url('${siteImages.hero}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">Account</span><h1>Choose a new password.</h1><p class="lead">Enter a new password for your account.</p></div><div class="search-shell"><span class="eyebrow">Reset password</span><form id="recovery-form" class="form-grid" style="margin-top:14px;"><input class="input full" name="password" type="password" placeholder="New password" required minlength="8" /><input class="input full" name="confirm" type="password" placeholder="Confirm new password" required minlength="8" /><button class="btn btn-primary full" type="submit">Update password</button></form><div id="recovery-notice"></div><p class="muted" style="margin-top:16px;"><a class="text-jade" href="/signin">Back to sign in</a></p></div></div></section>`;
     const form = document.getElementById('recovery-form');
     if (form) {
       form.addEventListener('submit', async (e) => {
@@ -2192,7 +2192,7 @@ async function renderSignInPage() {
           await sb.auth.signOut();
           window.history.replaceState({}, document.title, location.pathname + location.search);
           notice.innerHTML = '<div class="notice">Password updated. Redirecting to sign in…</div>';
-          setTimeout(() => { window.location.href = 'signin.html'; }, 900);
+          setTimeout(() => { window.location.href = '/signin'; }, 900);
         } catch (err) {
           notice.innerHTML = `<div class="notice" style="background:rgba(255,46,126,.08);border-color:rgba(255,46,126,.18);color:#ffd0e2;">${err.message || 'Reset failed'}</div>`;
         }
@@ -2218,13 +2218,13 @@ async function renderSignInPage() {
   const hasPending = !!storage.getPendingSave() || new URLSearchParams(window.location.search).get('intent') === 'save';
   if (currentUser) {
     app.innerHTML = `
-      <section class="hero" style="min-height:50vh;"><div class="hero-media" style="background-image:url('${siteImages.hero}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">Already signed in</span><h1>Welcome back, ${currentUser.name || 'friend'}.</h1><p class="lead">Your account is already active in this browser. Head to your dashboard to manage your saved drinks.</p></div><div class="search-shell">${authErrorNotice}<div class="inline-actions"><a class="btn btn-primary btn-block" href="account.html">Go to account</a><button id="inline-signout" class="btn btn-ghost btn-block" type="button">Sign out first</button></div></div></div></section>`;
+      <section class="hero" style="min-height:50vh;"><div class="hero-media" style="background-image:url('${siteImages.hero}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">Already signed in</span><h1>Welcome back, ${currentUser.name || 'friend'}.</h1><p class="lead">Your account is already active in this browser. Head to your dashboard to manage your saved drinks.</p></div><div class="search-shell">${authErrorNotice}<div class="inline-actions"><a class="btn btn-primary btn-block" href="/account">Go to account</a><button id="inline-signout" class="btn btn-ghost btn-block" type="button">Sign out first</button></div></div></div></section>`;
     $('#inline-signout').addEventListener('click', () => { signOutNow(); });
     return;
   }
 
   app.innerHTML = `
-    <section class="hero" style="min-height:56vh;"><div class="hero-media" style="background-image:url('${siteImages.hero}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">Sign in</span><h1>Access your profile and saved bottle shortlist.</h1><p class="lead">Sign in to save bottles to your account, manage enquiries, and access your business dashboard.</p></div><div class="search-shell"><span class="eyebrow">Account sign in</span>${authErrorNotice}${hasPending ? '<div class="notice">Sign in to finish saving the item you just selected.</div>' : ''}<form id="signin-form" class="form-grid" style="margin-top:14px;"><input class="input full" name="email" type="email" placeholder="Email" required /><input class="input full" name="password" type="password" placeholder="Password" required /><div class="turnstile-mount" style="margin-top:12px;"></div><button class="btn btn-primary full" type="submit">Sign In</button></form><div id="signin-notice"></div><p class="muted" style="margin-top:16px;"><button class="btn btn-ghost btn-small" id="forgot-password-btn" type="button">Forgot password?</button></p><p class="muted">New here? <a class="text-jade" href="signup.html">Create an account</a></p></div></div></section>`;
+    <section class="hero" style="min-height:56vh;"><div class="hero-media" style="background-image:url('${siteImages.hero}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">Sign in</span><h1>Access your profile and saved bottle shortlist.</h1><p class="lead">Sign in to save bottles to your account, manage enquiries, and access your business dashboard.</p></div><div class="search-shell"><span class="eyebrow">Account sign in</span>${authErrorNotice}${hasPending ? '<div class="notice">Sign in to finish saving the item you just selected.</div>' : ''}<form id="signin-form" class="form-grid" style="margin-top:14px;"><input class="input full" name="email" type="email" placeholder="Email" required /><input class="input full" name="password" type="password" placeholder="Password" required /><div class="turnstile-mount" style="margin-top:12px;"></div><button class="btn btn-primary full" type="submit">Sign In</button></form><div id="signin-notice"></div><p class="muted" style="margin-top:16px;"><button class="btn btn-ghost btn-small" id="forgot-password-btn" type="button">Forgot password?</button></p><p class="muted">New here? <a class="text-jade" href="/signup">Create an account</a></p></div></div></section>`;
   mountTurnstile(app);
   $('#signin-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -2279,7 +2279,7 @@ async function renderSignUpPage() {
   const app = $('#app');
   try { await dsAuth.signOut(); } catch {}
   app.innerHTML = `
-    <section class="hero" style="min-height:58vh;"><div class="hero-media" style="background-image:url('${siteImages.event}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">Create account</span><h1>Create your account.</h1><p class="lead">Create an account to save bottles, track enquiries, and manage your supplier profile in one place.</p></div><div class="search-shell"><span class="eyebrow">Sign up</span><form id="signup-form" class="form-grid" style="margin-top:14px;"><input class="input" name="name" placeholder="Full name" required /><input class="input" name="city" placeholder="Preferred district" required /><input class="input full" name="email" type="email" placeholder="Email" required /><input class="input full" name="password" type="password" placeholder="Create password" required /><div class="turnstile-mount" style="margin-top:12px;"></div><button class="btn btn-primary full" type="submit">Create account</button><p class="muted" style="font-size:.76rem;margin:10px 0 0;">By creating an account you agree to our <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p></form><div id="signup-notice"></div><p class="muted" style="margin-top:16px;">Already have an account? <a class="text-jade" href="signin.html">Sign in</a></p></div></div></section>`;
+    <section class="hero" style="min-height:58vh;"><div class="hero-media" style="background-image:url('${siteImages.event}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">Create account</span><h1>Create your account.</h1><p class="lead">Create an account to save bottles, track enquiries, and manage your supplier profile in one place.</p></div><div class="search-shell"><span class="eyebrow">Sign up</span><form id="signup-form" class="form-grid" style="margin-top:14px;"><input class="input" name="name" placeholder="Full name" required /><input class="input" name="city" placeholder="Preferred district" required /><input class="input full" name="email" type="email" placeholder="Email" required /><input class="input full" name="password" type="password" placeholder="Create password" required /><div class="turnstile-mount" style="margin-top:12px;"></div><button class="btn btn-primary full" type="submit">Create account</button><p class="muted" style="font-size:.76rem;margin:10px 0 0;">By creating an account you agree to our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p></form><div id="signup-notice"></div><p class="muted" style="margin-top:16px;">Already have an account? <a class="text-jade" href="/signin">Sign in</a></p></div></div></section>`;
   mountTurnstile(app);
   const form = $('#signup-form');
   const notice = $('#signup-notice');
@@ -2311,7 +2311,7 @@ async function renderSignUpPage() {
     if (!confirmed) {
       const searchShell = $('.search-shell', app);
       if (searchShell) {
-        searchShell.innerHTML = `<div class="auth-card"><span class="eyebrow" style="margin-top:24px">Check your inbox</span><h2>Confirm your email to finish.</h2><p class="muted">We sent a confirmation link to <strong>${safe(email)}</strong>. Click it, then sign in to start your shortlist.</p><div class="inline-actions" style="margin-top:22px"><a class="btn btn-primary" href="signin.html">Go to sign in</a><button class="btn btn-ghost" id="resend-confirm">Resend email</button></div><div id="signup-notice"></div></div>`;
+        searchShell.innerHTML = `<div class="auth-card"><span class="eyebrow" style="margin-top:24px">Check your inbox</span><h2>Confirm your email to finish.</h2><p class="muted">We sent a confirmation link to <strong>${safe(email)}</strong>. Click it, then sign in to start your shortlist.</p><div class="inline-actions" style="margin-top:22px"><a class="btn btn-primary" href="/signin">Go to sign in</a><button class="btn btn-ghost" id="resend-confirm">Resend email</button></div><div id="signup-notice"></div></div>`;
         $('#resend-confirm')?.addEventListener('click', async () => {
           const { error } = await sb.auth.resend({ type: 'signup', email });
           const n = $('#signup-notice');
@@ -2327,7 +2327,7 @@ async function renderSignUpPage() {
     }).catch(() => {});
     storage.setCurrentUser({ name, email, role: 'searcher', city });
     notice.innerHTML = '<div class="notice">Account created. Taking you to your account…</div>';
-    setTimeout(() => { window.location.href = 'account.html'; }, 400);
+    setTimeout(() => { window.location.href = '/account'; }, 400);
   });
 }
 
@@ -2338,17 +2338,17 @@ async function renderAccountPage() {
   storage.setCurrentUser(user);
   if (!user) {
     storage.setPostAuthRedirect('account.html');
-    window.location.href = 'signin.html';
+    window.location.href = '/signin';
     return;
   }
   // Redirect merchant/venue users to their business dashboard
   if (user.role === 'merchant' || user.role === 'venue') {
-    window.location.href = 'dashboard.html?role=' + user.role;
+    window.location.href = '/dashboard?role=' + user.role;
     return;
   }
   app.innerHTML = `
     <section class="hero" style="min-height:48vh;"><div class="hero-media" style="background-image:url('${siteImages.rooftop}')"></div><div class="container hero-grid"><div class="hero-copy"><span class="kicker">My account</span><h1>${user.name || 'Your account'} <span class="text-jade">dashboard</span>.</h1><p class="lead">Manage your profile, keep a shortlist of bottles, and stay on top of your enquiries.</p></div><div class="search-shell"><span class="eyebrow">Profile details</span><form id="account-form" class="form-grid" style="margin-top:14px;"><input class="input" name="name" value="${user.name || ''}" placeholder="Full name" required /><input class="input" name="city" value="${user.city || ''}" placeholder="Preferred district" required /><input class="input full" value="${user.email}" disabled /><button class="btn btn-primary full" type="submit">Update profile</button></form><div id="account-notice"></div></div></div></section>
-    <section class="section"><div class="container grid grid-2"><div class="panel"><span class="eyebrow">Saved items</span><h2 style="margin:14px 0;">Your shortlist</h2><div id="saved-items"></div></div><div class="panel"><span class="eyebrow">Account actions</span><h2 style="margin:14px 0;">Keep track of what matters.</h2><div class="muted" style="display:grid; gap:12px;"><span>• Save bottles for later.</span><span>• Review your enquiries and listing requests.</span><span>• Access your business dashboard if you manage a supplier profile.</span></div><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-ghost" href="drinks.html">Save more drinks</a><button class="btn btn-secondary" id="account-signout-btn" type="button" data-action="signOutNow">Sign Out</button></div></div></div></section>
+    <section class="section"><div class="container grid grid-2"><div class="panel"><span class="eyebrow">Saved items</span><h2 style="margin:14px 0;">Your shortlist</h2><div id="saved-items"></div></div><div class="panel"><span class="eyebrow">Account actions</span><h2 style="margin:14px 0;">Keep track of what matters.</h2><div class="muted" style="display:grid; gap:12px;"><span>• Save bottles for later.</span><span>• Review your enquiries and listing requests.</span><span>• Access your business dashboard if you manage a supplier profile.</span></div><div class="inline-actions" style="margin-top:18px;"><a class="btn btn-ghost" href="/drinks">Save more drinks</a><button class="btn btn-secondary" id="account-signout-btn" type="button" data-action="signOutNow">Sign Out</button></div></div></div></section>
     <section class="section-tight"><div class="container"><div class="panel"><span class="eyebrow">My business enquiries</span><h2 style="margin:14px 0;">Submitted lead capture forms</h2><div id="account-leads"></div></div></div></section>`;
   $('#account-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -2381,7 +2381,7 @@ async function renderAccountLeads() {
   if (!user) { holder.innerHTML = '<div class="empty-state">Sign in to view your business enquiries.</div>'; return; }
   let leads = [];
   try { leads = await fetchMyLeads(user.email); } catch (e) { leads = []; }
-  holder.innerHTML = leads.length ? `<div class="grid grid-2">${leads.map(lead => `<div class="panel"><div class="eyebrow">${lead.listing_type === 'venue' ? 'Venue enquiry' : 'Merchant enquiry'}</div><h3 style="margin:12px 0;">${safe(lead.business_name)}</h3><p class="muted">${safe(lead.listing_type)} · ${safe(lead.district || '')}</p><div class="muted" style="display:grid; gap:8px; margin-top:14px;"><span>${safe(lead.contact_name)}</span><span>${safe(lead.email)}</span><span>${safe(lead.phone)}</span></div><div class="inline-actions" style="margin-top:16px;"><a class="btn btn-ghost btn-small" href="list-your-business.html?type=${safe(lead.listing_type)}">Edit / submit another</a><a class="btn btn-primary btn-small" href="dashboard.html?role=${safe(lead.listing_type)}">Open dashboard</a></div></div>`).join('')}</div>` : '<div class="empty-state">No business enquiries yet. Use the lead capture page to submit your first supplier or venue application.</div>';
+  holder.innerHTML = leads.length ? `<div class="grid grid-2">${leads.map(lead => `<div class="panel"><div class="eyebrow">${lead.listing_type === 'venue' ? 'Venue enquiry' : 'Merchant enquiry'}</div><h3 style="margin:12px 0;">${safe(lead.business_name)}</h3><p class="muted">${safe(lead.listing_type)} · ${safe(lead.district || '')}</p><div class="muted" style="display:grid; gap:8px; margin-top:14px;"><span>${safe(lead.contact_name)}</span><span>${safe(lead.email)}</span><span>${safe(lead.phone)}</span></div><div class="inline-actions" style="margin-top:16px;"><a class="btn btn-ghost btn-small" href="/list-your-business?type=${safe(lead.listing_type)}">Edit / submit another</a><a class="btn btn-primary btn-small" href="/dashboard?role=${safe(lead.listing_type)}">Open dashboard</a></div></div>`).join('')}</div>` : '<div class="empty-state">No business enquiries yet. Use the lead capture page to submit your first supplier or venue application.</div>';
 }
 
 
@@ -2703,7 +2703,7 @@ async function renderVenueMenuEditor() {
   const input = document.getElementById('venue-menu-input');
   const btn = document.querySelector('[data-action="uploadVenueMenuFiles()"]');
   if (!paid) {
-    holder.innerHTML = '<p class="muted" style="margin:0;font-size:.88rem;">Menu pages are part of <a href="pricing.html">Venue Enhanced</a> and Venue Enhanced + Events. Upgrade to put your menu on your page.</p>';
+    holder.innerHTML = '<p class="muted" style="margin:0;font-size:.88rem;">Menu pages are part of <a href="/pricing">Venue Enhanced</a> and Venue Enhanced + Events. Upgrade to put your menu on your page.</p>';
     if (input) input.disabled = true;
     if (btn) btn.disabled = true;
     return;
@@ -2910,7 +2910,7 @@ async function importInventory() {
     const limit = (state.listingLimit != null) ? state.listingLimit : dsFreeListingLimit();
     const used = (state.listingCount != null) ? state.listingCount : (config.items || []).length;
     if (newItems.length > Math.max(0, limit - used)) {
-      setNotice(`<div class="notice" style="background:rgba(255,193,7,.08);border-color:rgba(255,193,7,.18);color:#ffd27d;">Your plan allows ${limit} listings (${Math.max(0, limit - used)} left), but this import adds ${newItems.length} new item(s). Re-importing existing products updates them without counting against your limit. <a class="text-gold" href="pricing.html">Upgrade</a> to add more items.</div>`);
+      setNotice(`<div class="notice" style="background:rgba(255,193,7,.08);border-color:rgba(255,193,7,.18);color:#ffd27d;">Your plan allows ${limit} listings (${Math.max(0, limit - used)} left), but this import adds ${newItems.length} new item(s). Re-importing existing products updates them without counting against your limit. <a class="text-gold" href="/pricing">Upgrade</a> to add more items.</div>`);
       return;
     }
     // Upload images first so item.image holds the managed Cloudinary URL before writing.
@@ -3011,7 +3011,7 @@ async function renderBusinessDashboardPage() {
   storage.setCurrentUser(user);
   if (!user) {
     const role = new URLSearchParams(location.search).get('role') || 'merchant';
-    app.innerHTML = `<div class="auth-form" style="min-height:calc(100vh - 72px)"><div class="auth-card"><span class="eyebrow">Business dashboard</span><h2>Sign in to manage your listing.</h2><p class="lead">Your application was submitted. Sign in or create an account to track verification progress and manage your profile.</p><div class="inline-actions" style="margin-top:28px"><a class="btn btn-primary" href="signin.html">Sign in</a><a class="btn btn-ghost" href="signup.html">Create account</a></div><p class="muted" style="margin-top:18px"><a href="index.html" class="text-gold">Return to homepage</a></p></div></div>`;
+    app.innerHTML = `<div class="auth-form" style="min-height:calc(100vh - 72px)"><div class="auth-card"><span class="eyebrow">Business dashboard</span><h2>Sign in to manage your listing.</h2><p class="lead">Your application was submitted. Sign in or create an account to track verification progress and manage your profile.</p><div class="inline-actions" style="margin-top:28px"><a class="btn btn-primary" href="/signin">Sign in</a><a class="btn btn-ghost" href="/signup">Create account</a></div><p class="muted" style="margin-top:18px"><a href="/" class="text-gold">Return to homepage</a></p></div></div>`;
     storage.setPostAuthRedirect(location.pathname + location.search);
     return;
   }
@@ -3432,7 +3432,7 @@ async function renderBusinessDashboardPage() {
                   ${isEnhanced && !state.gifted ? `
                     <button class="btn btn-ghost" type="button" data-action="openBillingPortal()">Manage billing</button>
                     ${state.cancelAtPeriodEnd ? '' : `<button class="btn btn-ghost" type="button" data-action="openBillingPortal('cancel')">Cancel plan</button>`}
-                  ` : `<a class="btn ${isEnhanced ? 'btn-ghost' : 'btn-primary'}" href="pricing.html">${isEnhanced ? 'Manage plan' : 'Upgrade plan'}</a>`}
+                  ` : `<a class="btn ${isEnhanced ? 'btn-ghost' : 'btn-primary'}" href="/pricing">${isEnhanced ? 'Manage plan' : 'Upgrade plan'}</a>`}
                 </div>
               </div>
               ${upgradeBlock}
@@ -3463,7 +3463,7 @@ async function renderBusinessDashboardPage() {
               ${!isEnhanced ? `
               <div class="notice" style="background:rgba(200,170,110,.08);border:1px solid rgba(200,170,110,.25);color:#e8d5a8;padding:14px 16px;border-radius:8px;margin:14px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
                 <span>🔒 Website scan is available on Enhanced plans.</span>
-                <a class="btn btn-primary btn-small" href="pricing.html">Upgrade to scan your site</a>
+                <a class="btn btn-primary btn-small" href="/pricing">Upgrade to scan your site</a>
               </div>` : ''}
               <label class="dashboard-field"><span>Supplier ecommerce URL</span><input class="input" id="scan-site-url" placeholder="https://supplier-site.hk" ${isEnhanced ? '' : 'disabled'} /></label>
               <label class="dashboard-field"><span>Platform type</span><select class="select" id="scan-site-platform" ${isEnhanced ? '' : 'disabled'}><option value="Mixed">Mixed</option><option value="Shopify">Shopify</option><option value="WooCommerce">WooCommerce</option><option value="Custom">Custom</option></select></label>
@@ -3531,7 +3531,7 @@ async function renderBusinessDashboardPage() {
                 <button class="btn btn-primary" type="button" data-action="saveDashboardItems()">Save pricing & availability</button>
                 ${role === 'merchant' ? `<span class="muted" style="font-size:.82rem;">${listingsUsed} of ${listingLimit} listings used</span>` : ''}
                 ${atListingLimit
-                  ? `<button class="btn btn-ghost" type="button" disabled style="opacity:.55;cursor:not-allowed;">🔒 Add another row</button><div class="notice" style="margin-top:12px;background:rgba(255,193,7,.08);border-color:rgba(255,193,7,.18);color:#ffd27d;">You've reached your ${listingLimit}-item limit. <a class="text-gold" href="pricing.html">Upgrade</a> to add more items.</div>`
+                  ? `<button class="btn btn-ghost" type="button" disabled style="opacity:.55;cursor:not-allowed;">🔒 Add another row</button><div class="notice" style="margin-top:12px;background:rgba(255,193,7,.08);border-color:rgba(255,193,7,.18);color:#ffd27d;">You've reached your ${listingLimit}-item limit. <a class="text-gold" href="/pricing">Upgrade</a> to add more items.</div>`
                   : `<button class="btn btn-ghost" type="button" data-action="addDashboardItem()">Add another row</button>`}
               </div>
             </div>
@@ -3564,7 +3564,7 @@ async function renderBusinessDashboardPage() {
               <span class="eyebrow">Events</span>
               <h2 style="margin:14px 0;">Events are an Enhanced feature.</h2>
               <p class="muted">Promote tastings, launches and guest shifts by upgrading from your Starter plan.</p>
-              <a class="btn btn-primary" href="pricing.html" style="margin-top:18px;">View plans</a>
+              <a class="btn btn-primary" href="/pricing" style="margin-top:18px;">View plans</a>
             </div>
           </div>
         </section>`}
@@ -3572,7 +3572,7 @@ async function renderBusinessDashboardPage() {
         <section class="section-tight">
           <div class="container">
             <div class="inline-actions" style="justify-content:center; gap:16px;">
-              <a class="btn btn-ghost" href="account.html">Back to account</a>
+              <a class="btn btn-ghost" href="/account">Back to account</a>
               <button class="btn btn-secondary" id="dashboard-signout-btn" type="button" data-action="signOutNow">Sign Out</button>
             </div>
           </div>
@@ -3772,7 +3772,7 @@ async function renderBusinessDashboardPage() {
           const newItems = imported.filter(it => !existingByName[normName(it.name)]);
           const remaining = Math.max(0, _listingCap.limit - _listingCap.count);
           if (newItems.length > remaining) {
-            holder.innerHTML = `<div class="notice" style="background:rgba(255,193,7,.08);border-color:rgba(255,193,7,.18);color:#ffd27d;">Your plan allows ${_listingCap.limit} listings (${remaining} left), but this import adds ${newItems.length} new item(s). Re-importing existing products updates them without counting against your limit. <a class="text-gold" href="pricing.html">Upgrade</a> to add more items.</div>`;
+            holder.innerHTML = `<div class="notice" style="background:rgba(255,193,7,.08);border-color:rgba(255,193,7,.18);color:#ffd27d;">Your plan allows ${_listingCap.limit} listings (${remaining} left), but this import adds ${newItems.length} new item(s). Re-importing existing products updates them without counting against your limit. <a class="text-gold" href="/pricing">Upgrade</a> to add more items.</div>`;
             return;
           }
           config.items = mode === 'replace' ? imported : [...config.items, ...imported];
@@ -3931,7 +3931,7 @@ async function renderBusinessDashboardPage() {
       const limit = (state.listingLimit != null) ? state.listingLimit : dsFreeListingLimit();
       const used = (state.listingCount != null) ? state.listingCount : (cfgOf().items || []).length;
       if (used + added >= limit) {
-        say('<div class="notice" style="background:rgba(255,193,7,.08);border-color:rgba(255,193,7,.18);color:#ffd27d;">Your plan allows ' + limit + ' listings. <a class="text-gold" href="pricing.html">Upgrade</a> to add more items.</div>');
+        say('<div class="notice" style="background:rgba(255,193,7,.08);border-color:rgba(255,193,7,.18);color:#ffd27d;">Your plan allows ' + limit + ' listings. <a class="text-gold" href="/pricing">Upgrade</a> to add more items.</div>');
         return;
       }
       const original = submitBtn ? submitBtn.textContent : '';
@@ -4988,7 +4988,7 @@ async function renderAdminDashboardPage() {
   const user = await dsAuth.getCurrentUser();
   if (!user || user.role !== 'admin') {
     storage.setPostAuthRedirect('admin.html');
-    window.location.href = 'signin.html';
+    window.location.href = '/signin';
     return;
   }
   const counts = { suppliers: 0, venues: 0, activeSubs: 0, imports: 0 };
@@ -5305,7 +5305,7 @@ async function loadAdminPendingSuppliers() {
         <div class="muted" style="overflow:hidden;text-overflow:ellipsis;">${r.website ? `<a href="${safe(r.website)}" target="_blank" rel="noreferrer">${safe(r.website.replace(/^https?:\/\//, ''))}</a>` : '—'}</div>
         <div>${badge}</div>
         <div style="display:flex;gap:8px;">
-          <a class="btn btn-ghost btn-small" href="supplier-template.html?slug=${safe(r.slug)}" target="_blank" rel="noreferrer">Preview</a>
+          <a class="btn btn-ghost btn-small" href="/supplier-template?slug=${safe(r.slug)}" target="_blank" rel="noreferrer">Preview</a>
           <button class="btn btn-primary btn-small" type="button" data-supplier-status="published" data-supplier-id="${safe(r.id)}">Publish</button>
           ${r.status === 'pending' ? `<button class="btn btn-ghost btn-small" type="button" data-supplier-status="rejected" data-supplier-id="${safe(r.id)}">Reject</button>` : ''}
         </div>
@@ -5615,13 +5615,13 @@ async function renderBlogPage() {
     ? '<div class="empty-state"><h3>No posts yet.</h3><p>Check back soon for stories from Hong Kong’s drinks scene.</p></div>'
     : posts.map(post => `
         <article class="card blog-card">
-          ${post.cover_image ? `<a href="blog-post.html?slug=${safe(post.slug || '')}" style="display:block;"><div class="card-media"><img src="${safe(post.cover_image)}" alt="${safe(post.title)}" loading="lazy" onerror="this.style.display='none'"></div></a>` : ''}
+          ${post.cover_image ? `<a href="/blog-post?slug=${safe(post.slug || '')}" style="display:block;"><div class="card-media"><img src="${safe(post.cover_image)}" alt="${safe(post.title)}" loading="lazy" onerror="this.style.display='none'"></div></a>` : ''}
           <div class="card-body">
             <span class="card-kicker">${formatDate(post.published_at)}</span>
-            <h3><a href="blog-post.html?slug=${safe(post.slug || '')}">${safe(post.title)}</a></h3>
+            <h3><a href="/blog-post?slug=${safe(post.slug || '')}">${safe(post.title)}</a></h3>
             ${post.excerpt ? `<p class="muted">${safe(post.excerpt)}</p>` : ''}
           </div>
-          <div class="card-foot"><a class="btn btn-ghost btn-small" href="blog-post.html?slug=${safe(post.slug || '')}">Read →</a></div>
+          <div class="card-foot"><a class="btn btn-ghost btn-small" href="/blog-post?slug=${safe(post.slug || '')}">Read →</a></div>
         </article>
       `).join('');
 
@@ -5648,14 +5648,14 @@ async function renderBlogPostPage() {
   } catch (e) { post = null; }
 
   if (!post) {
-    app.innerHTML = '<section class="section"><div class="container"><div class="empty-state"><h3>Post not found.</h3><p class="muted">That story may have moved or been unpublished.</p><a class="btn btn-ghost" href="blog.html" style="margin-top:16px;">← All posts</a></div></div></section>';
+    app.innerHTML = '<section class="section"><div class="container"><div class="empty-state"><h3>Post not found.</h3><p class="muted">That story may have moved or been unpublished.</p><a class="btn btn-ghost" href="/blog" style="margin-top:16px;">← All posts</a></div></div></section>';
     return;
   }
 
   app.innerHTML = `
     <section class="section" style="padding-top:64px">
       <div class="container" style="max-width:760px;">
-        <a class="btn btn-ghost btn-small" href="blog.html">← All posts</a>
+        <a class="btn btn-ghost btn-small" href="/blog">← All posts</a>
         <div style="margin-top:32px;">
           <span class="eyebrow">${formatDate(post.published_at)}</span>
           <h1 style="margin:14px 0 20px;">${safe(post.title)}</h1>
@@ -5709,11 +5709,11 @@ async function renderForumPage() {
   const threads = await forumListThreads(active);
 
   const tabs = FORUM_CATEGORIES.map(([key, label]) =>
-    `<a class="forum-tab${key === active ? ' is-on' : ''}" href="forum.html?category=${key}">${label}</a>`).join('');
+    `<a class="forum-tab${key === active ? ' is-on' : ''}" href="/forum?category=${key}">${label}</a>`).join('');
 
   const rows = threads.map(t => {
     const last = t.reply_count ? (t.last_reply_by || t.author_name) : '';
-    return `<a class="forum-trow" href="forum-thread.html?id=${safe(t.id)}">
+    return `<a class="forum-trow" href="/forum-thread?id=${safe(t.id)}">
       <div class="forum-topic">
         <span class="forum-av ${forumAvatarTone(t.author_name)}">${safe(forumInitials(t.author_name))}</span>
         <div class="forum-topic-main">
@@ -5733,7 +5733,7 @@ async function renderForumPage() {
           <div><span class="eyebrow">Community</span><h1>Forum</h1><p class="muted">Questions from the community, answered by suppliers and searchers.</p></div>
           ${user
             ? `<button class="btn btn-primary" type="button" id="forum-ask-toggle">Ask a question</button>`
-            : `<a class="btn btn-ghost" href="signin.html">Sign in to post</a>`}
+            : `<a class="btn btn-ghost" href="/signin">Sign in to post</a>`}
         </div>
 
         <form id="forum-new-thread" class="panel forum-composer" style="display:none">
@@ -5790,7 +5790,7 @@ async function renderForumPage() {
     const res = await forumPost('create_thread', { title, body, category });
     btn.disabled = false;
     if (!res.ok) { notice.textContent = res.error || 'Could not post.'; return; }
-    if (res.status === 'published' && res.item) { window.location.href = 'forum-thread.html?id=' + res.item.id; }
+    if (res.status === 'published' && res.item) { window.location.href = '/forum-thread?id=' + res.item.id; }
     else { notice.textContent = res.message || 'Submitted for review.'; composer.reset(); }
   });
 }
@@ -5801,7 +5801,7 @@ async function renderForumThreadPage() {
   const data = id ? await forumGetThread(id) : null;
 
   if (!data) {
-    app.innerHTML = '<section class="section"><div class="container"><div class="empty-state"><h3>Question not found.</h3><p class="muted">It may have been removed.</p><a class="btn btn-ghost" href="forum.html" style="margin-top:16px">← All questions</a></div></div></section>';
+    app.innerHTML = '<section class="section"><div class="container"><div class="empty-state"><h3>Question not found.</h3><p class="muted">It may have been removed.</p><a class="btn btn-ghost" href="/forum" style="margin-top:16px">← All questions</a></div></div></section>';
     return;
   }
 
@@ -5831,16 +5831,16 @@ async function renderForumThreadPage() {
   app.innerHTML = `
     <section class="section" style="padding-top:48px">
       <div class="container" style="max-width:900px">
-        <div class="forum-crumb"><a href="forum.html">Forum</a> / <a href="forum.html?category=${safe(thread.category || 'general')}">${safe(catLabel)}</a></div>
+        <div class="forum-crumb"><a href="/forum">Forum</a> / <a href="/forum?category=${safe(thread.category || 'general')}">${safe(catLabel)}</a></div>
         <h1 class="forum-thread-title">${safe(thread.title)}</h1>
 
         <div class="forum-posts">${posts}</div>
 
         <div class="panel forum-composer" style="margin-top:26px">
           ${!user
-            ? `<div class="notice"><a href="signin.html">Sign in</a> to reply.</div>`
+            ? `<div class="notice"><a href="/signin">Sign in</a> to reply.</div>`
             : lockedOut
-              ? `<div class="notice"><strong>Replying is available on a paid plan.</strong> Starter listings can read the forum but can't respond. <a href="pricing.html">Upgrade to reply →</a></div>`
+              ? `<div class="notice"><strong>Replying is available on a paid plan.</strong> Starter listings can read the forum but can't respond. <a href="/pricing">Upgrade to reply →</a></div>`
               : `<form id="forum-reply-form">
                   <textarea class="input" id="forum-reply-body" rows="3" maxlength="4000" placeholder="Write a reply…"></textarea>
                   <div class="forum-composer-foot">
@@ -5872,7 +5872,7 @@ async function renderForumThreadPage() {
 async function renderBlogAdminPage() {
   const app = $('#app');
   const user = await dsAuth.getCurrentUser();
-  if (!user) { window.location.href = 'signin.html'; return; }
+  if (!user) { window.location.href = '/signin'; return; }
 
   const { data: posts, error } = await sb
     .from('blog_posts')
@@ -5993,15 +5993,15 @@ function renderNotFoundPage() {
         </div>
 
         <div class="grid grid-3">
-          <a class="panel" href="/drinks.html"><span class="eyebrow">Browse</span><h3 style="margin:10px 0 6px;">Drinks</h3><p class="muted" style="margin:0;">Compare bottles in stock across Hong Kong.</p></a>
-          ${dsFeature('venues') ? `<a class="panel" href="/bars-restaurants.html"><span class="eyebrow">Browse</span><h3 style="margin:10px 0 6px;">Bars &amp; restaurants</h3><p class="muted" style="margin:0;">Find somewhere worth going tonight.</p></a>` : ''}
-          ${dsFeature('events') ? `<a class="panel" href="/events.html"><span class="eyebrow">Browse</span><h3 style="margin:10px 0 6px;">Events</h3><p class="muted" style="margin:0;">Tastings, guest shifts and launches.</p></a>` : ''}
+          <a class="panel" href="/drinks"><span class="eyebrow">Browse</span><h3 style="margin:10px 0 6px;">Drinks</h3><p class="muted" style="margin:0;">Compare bottles in stock across Hong Kong.</p></a>
+          ${dsFeature('venues') ? `<a class="panel" href="/bars-restaurants"><span class="eyebrow">Browse</span><h3 style="margin:10px 0 6px;">Bars &amp; restaurants</h3><p class="muted" style="margin:0;">Find somewhere worth going tonight.</p></a>` : ''}
+          ${dsFeature('events') ? `<a class="panel" href="/events"><span class="eyebrow">Browse</span><h3 style="margin:10px 0 6px;">Events</h3><p class="muted" style="margin:0;">Tastings, guest shifts and launches.</p></a>` : ''}
         </div>
 
         <div class="inline-actions" style="margin-top:28px;">
-          <a class="btn btn-primary" href="/index.html">Back to home</a>
-          <a class="btn btn-ghost" href="/pricing.html">Pricing</a>
-          <a class="btn btn-ghost" href="/suppliers.html">Suppliers</a>
+          <a class="btn btn-primary" href="/">Back to home</a>
+          <a class="btn btn-ghost" href="/pricing">Pricing</a>
+          <a class="btn btn-ghost" href="/suppliers">Suppliers</a>
         </div>
       </div>
     </section>`;
@@ -6016,7 +6016,32 @@ function renderNotFoundPage() {
   if (input) input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') go(); });
 }
 
+// Pages whose content comes from the query string (?slug=, ?name=, ?id=) share
+// one HTML file, so they cannot carry a static canonical. Point each of them at
+// its own identifying parameters and drop everything else, so tracking tags and
+// filter combinations do not turn one product or supplier into several URLs.
+function applyRuntimeCanonical() {
+  const KEEP = ['slug', 'name', 'id'];
+  const params = new URLSearchParams(window.location.search);
+  const kept = new URLSearchParams();
+  KEEP.forEach(key => {
+    const value = params.get(key);
+    if (value) kept.set(key, value);
+  });
+  const path = window.location.pathname.replace(/\.html$/, '') || '/';
+  const query = kept.toString();
+  const href = `https://drinksearcher.net${path}${query ? '?' + query : ''}`;
+  let link = document.head.querySelector('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'canonical';
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', href);
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  applyRuntimeCanonical();
   await hydrateCurrentUser();
   await hydrateSavedItems();
   const page = document.body.dataset.page;
