@@ -577,7 +577,14 @@ Deno.serve(async (req) => {
     .limit(2000)
   const staleCount = (staleRows || []).filter(r => r.check_status !== 'dead').length
 
-  const emailed = await sendDigest(dead, staleCount || 0, summary)
+  // One email a day, not two. This routine used to mail its own dead/stale
+  // summary at 08:17, while listing-digest mailed the same numbers at 08:05 -
+  // and because the digest ran first, its figures were a day old. The digest now
+  // runs after this job and is the single notification; this one only mails when
+  // asked explicitly (?notify=1) for manual runs.
+  const emailed = url.searchParams.get('notify') === '1'
+    ? await sendDigest(dead, staleCount || 0, summary)
+    : false
 
   return json({
     ok: true,
