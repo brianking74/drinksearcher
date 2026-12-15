@@ -12,6 +12,12 @@ on:
   schedule:
     - cron: '30 20 * * *'   # 04:30 HKT
   workflow_dispatch:
+  # A change to this job has to render the catalogue before it merges.
+  # The commit step only runs on main, so this check does not publish pages.
+  pull_request:
+    paths:
+      - .github/workflows/refresh-bottles.yml
+      - scripts/bottle-pages.mjs
 
 permissions:
   contents: write
