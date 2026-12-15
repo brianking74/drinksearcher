@@ -49,7 +49,7 @@ async function apiConfig() {
 
 async function approvedBottles() {
   const { url, key } = await apiConfig()
-  const fields = 'slug,name,type,price,supplier_name,description,image,origin,abv,buy_url,availability,last_checked_at'
+  const fields = 'slug,name,type,price,supplier_name,description,image,origin,abv,buy_url,availability,last_checked_at,check_status'
   const res = await fetch(
     `${url}/rest/v1/drinks?select=${fields}&status=eq.approved&slug=not.is.null&order=name`,
     { headers: { apikey: key, Authorization: `Bearer ${key}` } })
@@ -65,12 +65,12 @@ function money(price) {
   return /^\d+(\.\d+)?$/.test(digits) ? `HK$${Number(digits).toLocaleString('en-HK')}` : raw
 }
 
-async function dumpDom(url) {
+async function dumpDom(url, budget) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'ds-bottle-'))
   const { stdout } = await run(CHROME, [
     '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
     '--no-default-browser-check', `--user-data-dir=${dir}`,
-    '--virtual-time-budget=12000', '--dump-dom', url,
+    `--virtual-time-budget=${budget}`, '--dump-dom', url,
   ], { maxBuffer: 64 * 1024 * 1024 })
   return stdout
 }
@@ -152,13 +152,30 @@ function assemble(headHtml, inner) {
 }
 
 async function renderOne(bottle) {
-  const dom = await dumpDom(`${SITE}/product?name=${encodeURIComponent(bottle.slug)}`)
-  const inner = extractMain(dom)
-  if (!inner || inner.trim().length < 600) throw new Error('empty render')
-  const head = await shellFor(bottle)
-  const html = assemble(head, inner)
-  await writeFile(path.join(OUT, `${bottle.slug}.html`), html, 'utf8')
-  return Buffer.byteLength(inner)
+  const url = `${SITE}/product?name=${encodeURIComponent(bottle.slug)}`
+  let last
+  // A second and third pass use a longer budget. Under several concurrent
+  // Chromes the first dump sometimes lands before app.js has painted, and the
+  // shell is only the empty placeholder.
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const dom = await dumpDom(url, attempt === 1 ? 12000 : 20000)
+      const inner = extractMain(dom)
+      if (!inner || inner.trim().length < 600) {
+        throw new Error(`empty render (${inner ? inner.trim().length : 0}B)`)
+      }
+      const head = await shellFor(bottle)
+      const html = assemble(head, inner)
+      await writeFile(path.join(OUT, `${bottle.slug}.html`), html, 'utf8')
+      return Buffer.byteLength(inner)
+    } catch (err) {
+      last = err
+      if (attempt < 3) {
+        console.log(`retry ${attempt}          /bottles/${bottle.slug} — ${err.message.split('\n')[0]}`)
+      }
+    }
+  }
+  throw last
 }
 
 async function rewriteSitemap(bottles) {
@@ -175,8 +192,14 @@ async function rewriteSitemap(bottles) {
 async function main() {
   await mkdir(OUT, { recursive: true })
   const all = await approvedBottles()
-  const bottles = all.filter(b => b.slug).slice(0, LIMIT)
-  console.log(`bottles: ${bottles.length} approved`)
+  // The product page refuses a listing whose link check marked it dead, and
+  // the snapshot of that refusal is the short "Bottle not found" stub. Keeping
+  // it would fail the run (the stub is under 600 bytes) and publish a page the
+  // site itself will not show.
+  const skipped = all.filter(b => b.slug && b.check_status === 'dead')
+  const bottles = all.filter(b => b.slug && b.check_status !== 'dead').slice(0, LIMIT)
+  console.log(`bottles: ${bottles.length} to render, ${skipped.length} skipped (dead link)`)
+  for (const b of skipped) console.log(`skip            /bottles/${b.slug} — dead link`)
 
   const results = { ok: 0, failed: [] }
   const queue = [...bottles]
@@ -205,7 +228,7 @@ async function main() {
   }
 
   await rewriteSitemap(bottles.filter(b => !results.failed.some(f => f.startsWith(b.slug + ':'))))
-  console.log(`\ndone: ${results.ok} pages, ${results.failed.length} failed`)
+  console.log(`\ndone: ${results.ok} pages, ${results.failed.length} failed, ${skipped.length} skipped`)
   if (results.failed.length) process.exitCode = 1
 }
 
