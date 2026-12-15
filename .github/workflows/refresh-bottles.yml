@@ -17,7 +17,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: refresh-bottle-pages
+  # Include the ref so a run on a branch cannot cancel the daily job on main.
+  group: refresh-bottle-pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,8 +31,31 @@ jobs:
         with:
           node-version: '22'
 
-      - uses: browser-actions/setup-chrome@v1
+      # ubuntu-latest is Ubuntu 26.04. AppArmor lets a process create the user
+      # namespace Chrome's sandbox needs only when a profile grants it, and the
+      # profile on the image covers /opt/google/chrome/chrome (the official
+      # package). browser-actions/setup-chrome downloads a Chromium snapshot
+      # outside that profile, so Chrome aborts at startup with
+      # "No usable sandbox!" and every page fails. --version still succeeds,
+      # which is why the setup step looked fine.
+      #
+      # Use the binary, not /usr/bin/google-chrome. That path is a wrapper
+      # which redirects stdout through a pipe and can drop --dump-dom output.
+      - name: Use the image's Google Chrome
         id: chrome
+        run: |
+          set -euo pipefail
+          path=/opt/google/chrome/chrome
+          if [ ! -x "$path" ]; then
+            echo "Google Chrome is not installed at $path" >&2
+            exit 1
+          fi
+          echo "chrome-path=$path" >> "$GITHUB_OUTPUT"
+          "$path" --version
+          dir=$(mktemp -d)
+          "$path" --headless=new --disable-gpu --no-first-run --no-default-browser-check \
+            --user-data-dir="$dir" --dump-dom about:blank > "$dir/out.html"
+          grep -q '<html' "$dir/out.html"
 
       - name: Generate bottle pages
         env:
@@ -41,6 +65,10 @@ jobs:
         run: node scripts/bottle-pages.mjs
 
       - name: Commit changed pages
+        # The scheduled run and a manual run both check out main. A dispatch
+        # against another branch still has to prove the pages render, but it
+        # must not publish catalogue snapshots onto that branch.
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "drinksearcher-bot"
           git config user.email "hello@drinksearcher.net"
